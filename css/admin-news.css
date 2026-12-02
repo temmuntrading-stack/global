@@ -1,0 +1,29 @@
+#adm-news .news-status { color:var(--ax-ink-2); padding-inline:8px; }
+#adm-news .news-status:empty { display:none; }
+.news-admin-row { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; padding:18px 24px; }
+.news-admin-row + .news-admin-row { border-top:1px solid var(--ax-line); }
+.news-admin-row > div:first-child { flex:1 1 200px; min-width:0; overflow-wrap:anywhere; }
+.news-admin-row small { display:block; color:var(--ax-muted); margin-top:5px; }
+.news-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.news-admin-list + .news-actions { margin-top:16px; }
+.news-editor { padding-top:24px; }
+.news-editor fieldset { margin:0; padding:0; border:0; min-width:0; }
+.news-editor button:disabled { opacity:.6; }
+.news-form-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.news-cover-preview:not(:empty) { margin-top:12px; display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
+.news-cover-preview .news-cover-frame { width:min(180px,100%); border-radius:8px; }
+.news-cover-controls { flex:1 1 220px; min-width:0; }
+.news-size-control { display:grid; grid-template-columns:auto minmax(60px,1fr) auto; align-items:center; gap:6px 10px; margin:8px 0 14px; max-width:360px; }
+.news-size-label { grid-column:span 2; font-size:13px; font-weight:650; }
+.news-size-value { justify-self:end; font-variant-numeric:tabular-nums; font-size:13px; }
+.news-size-control input[type=range] { margin:0; padding:0; width:100%; min-width:0; height:26px; border:0; background:transparent; accent-color:var(--ax-blue); }
+.news-size-control .ax-btn { min-width:32px; justify-content:center; padding:4px 8px; }
+.news-body-preview { width:min(100%,320px); max-height:320px; overflow:auto; padding:8px; background:var(--ax-bg); border-radius:8px; }
+.news-body-preview img { display:block; max-width:100%; height:auto; margin-inline:auto; }
+.news-block { border:1px solid var(--ax-line); border-radius:12px; padding:14px; margin-bottom:10px; }
+.news-block label input, .news-block label textarea { display:block; margin:6px 0 10px; resize:vertical; }
+.news-block .ax-btn { padding:4px 10px; font-size:12px; }
+.news-pin { display:flex; align-items:center; gap:8px; margin:22px 0; }
+@media (max-width:560px) {
+  .news-form-pair { grid-template-columns:1fr; gap:0; }
+}

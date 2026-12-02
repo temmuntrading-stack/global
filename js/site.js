@@ -8,6 +8,7 @@
     { key:"about",     href:"about.html",     i:"nav.about" },
     { key:"practice",  href:"practice.html",  i:"nav.practice" },
     { key:"resources", href:"resources.html", i:"nav.resources" },
+    { key:"news",      href:"news.html",      i:"nav.news" },
     { key:"blog",      href:"blog.html", i:"nav.blog" },
     { key:"contact",   href:"contact.html",   i:"nav.contact" },
   ];

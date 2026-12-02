@@ -463,7 +463,8 @@
     localStorage.removeItem(KEY_ADMIN_TOKEN);
     localStorage.removeItem(KEY_ADMIN_SESSION);
     if (name) localStorage.setItem(KEY_ADMIN_NAME, name); else localStorage.removeItem(KEY_ADMIN_NAME);
-    state.tab = window.location.hash === '#accounts' && adminRole === 'superadmin' ? 'accounts' : 'dash'; renderApp();
+    state.tab = window.location.hash === '#news' ? 'news' :
+      (window.location.hash === '#accounts' && adminRole === 'superadmin' ? 'accounts' : 'dash'); renderApp();
   }
   // Server-verified sessions only. Never store email passwords or enter demo on API errors.
   function verifyAndEnter(payload, name) {
@@ -515,6 +516,7 @@
     { id: "dash", label: "대시보드", icon: "grid" },
     { id: "inq", label: "상담 신청", icon: "mail" },
     { id: "board", label: "자유게시판", icon: "chat" },
+    { id: "news", label: "최근 소식", icon: "bell" },
     { id: "blog", label: "성공 사례", icon: "doc" },
     { id: "accounts", label: "관리자 계정", icon: "gear" }
   ];
@@ -524,7 +526,7 @@
   }
 
   function navBtn(n) {
-    return '<button class="ax-nav-i' + (state.tab === n.id ? " active" : "") + '" data-tab="' + n.id + '">' + icon(n.icon) + '<span>' + n.label + '</span></button>';
+    return '<button class="ax-nav-i' + (state.tab === n.id ? " active" : "") + '" data-tab="' + n.id + '" aria-label="' + n.label + '" title="' + n.label + '">' + icon(n.icon) + '<span>' + n.label + '</span></button>';
   }
 
   function renderApp() {
@@ -584,6 +586,10 @@
   }
 
   function renderTab() {
+    if (state.tab === "news") {
+      setMain('<div id="adm-news"></div>');
+      return window.openNewsAdmin($("#adm-news"), langOptions(), uploadImage);
+    }
     if (state.tab === "dash") return renderDash();
     if (state.tab === "inq") return state.inqId ? renderInqDetail() : renderInq();
     if (state.tab === "board") return state.boardId ? renderBoardDetail() : renderBoardList();

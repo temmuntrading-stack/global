@@ -60,5 +60,26 @@ body[data-page="news"] main { padding-top:calc(var(--head-h) + clamp(28px,4vw,52
 .news-sized-photo img { width:100%; }
 .news-article figcaption { color:var(--muted); font-size:14px; margin-top:8px; text-align:center; overflow-wrap:anywhere; }
 .news-paragraph { white-space:pre-wrap; overflow-wrap:anywhere; font-size:clamp(16px,2vw,19px); line-height:1.85; }
+.news-rich { display:flow-root; overflow-wrap:anywhere; font-size:clamp(16px,2vw,19px); line-height:1.8; }
+.news-rich p, .news-rich li, .news-rich blockquote { white-space:pre-wrap; }
+.news-rich h1, .news-rich h2, .news-rich h3 { margin:1em 0 .4em; line-height:1.35; }
+.news-rich h1 { font-size:1.85em; }
+.news-rich ul, .news-rich ol { padding-inline-start:1.65em; }
+.news-rich ul { list-style:disc; }
+.news-rich ol { list-style:decimal; }
+.news-rich blockquote { border-inline-start:3px solid var(--accent,#00baff); margin:1em 0; padding-inline-start:1em; }
+.news-rich a { color:var(--accent-dark,#00759b); text-decoration:underline; }
+.news-inline-photo { display:block; max-width:100%; margin:.6em auto; }
+.news-inline-photo img { width:100%; }
+.news-inline-photo small { display:block; text-align:center; color:var(--muted); }
+.news-inline-photo.photo-center { width:82%; }
+.news-inline-photo.photo-full { width:100%; }
+.news-inline-photo.photo-left, .news-inline-photo.photo-right { width:46%; }
+.news-inline-photo.photo-left { float:left; margin:.3em 1em .6em 0; }
+.news-inline-photo.photo-right { float:right; margin:.3em 0 .6em 1em; }
+.news-inline-photo.photo-half { display:inline-block; vertical-align:top; width:48%; margin:.3em 1%; }
+.news-rich iframe { display:block; width:min(100%,640px); aspect-ratio:16/9; height:auto; border:0; }
+.news-rich iframe.align-center { margin-inline:auto; }
+.news-rich iframe.align-right { margin-inline-start:auto; }
 @media (max-width:860px) { .news-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width:600px) { .news-grid { grid-template-columns:1fr; } .news-text-card { min-height:142px; } }

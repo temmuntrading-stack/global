@@ -1,5 +1,6 @@
 import { isAdmin } from './_auth.js';
 import { smallJson } from './_admin-http.js';
+import { cleanNewsOps } from '../../js/news-rich.mjs';
 
 const languages = new Set(['ko','en','vi','ru','zh','uz','th','km','si','ne','mn']);
 const categories = new Set(['notice','office','event','press']);
@@ -65,6 +66,9 @@ function cleanPost(data) {
       const photo = {type:'image', src:block.src, alt:block.alt.trim()};
       if (block.width !== undefined) photo.width = imagePercent(block.width,25,100);
       body.push(photo);
+    } else if (block?.type === 'rich') {
+      const ops = cleanNewsOps(block.ops);
+      if (ops.some(({insert}) => typeof insert !== 'string' || insert.trim())) body.push({type:'rich',ops});
     } else fail('본문의 글 또는 사진을 확인해 주세요.');
   }
   if (data.status === 'published' && !body.length) fail('공개할 소식의 본문을 입력해 주세요.');

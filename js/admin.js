@@ -380,16 +380,18 @@
     return fetch(dataUrl).then(function (r) { return r.blob(); });
   }
   /* 파일/Blob 목록을 R2에 올려 에디터에 이미지로 삽입(붙여넣기·드래그 공용) */
-  function insertImagesToEditor(files, layout) {
-    if (!quill || !files || !files.length) return;
-    var range = quill.getSelection(true);
-    var idx = range ? range.index : quill.getLength();
+  function insertImagesToEditor(editor, files, layout) {
+    if (!files || !files.length || !editor.root.isConnected) return;
+    var range = editor.getSelection(true);
+    var idx = range ? range.index : editor.getLength() - 1;
+    editor.pendingImageUploads += files.length;
     (function next(i) {
-      if (i >= files.length) { quill.setSelection(idx, 0); return; }
+      if (!editor.root.isConnected) return;
+      if (i >= files.length) { editor.setSelection(idx, 0); return; }
       uploadImage(files[i]).then(function (url) {
-        quill.insertEmbed(idx, "image", { src: url, layout: layout || "center" }, "user");
-        idx++; next(i + 1);
-      }).catch(function (e) { alert((e && e.message) || "이미지 업로드에 실패했습니다."); next(i + 1); });
+        if (editor.root.isConnected) editor.insertEmbed(idx++, "image", { src: url, layout: layout || "center" }, "user");
+      }).catch(function (e) { if (editor.root.isConnected) alert((e && e.message) || "이미지 업로드에 실패했습니다."); })
+        .finally(function () { editor.pendingImageUploads--; next(i + 1); });
     })(0);
   }
   /* 저장 직전 안전망: 본문/대표이미지에 남은 base64를 모두 R2로 올려 URL로 치환.
@@ -588,7 +590,7 @@
   function renderTab() {
     if (state.tab === "news") {
       setMain('<div id="adm-news"></div>');
-      return window.openNewsAdmin($("#adm-news"), langOptions(), uploadImage);
+      return window.openNewsAdmin($("#adm-news"), langOptions(), uploadImage, createPostEditor);
     }
     if (state.tab === "dash") return renderDash();
     if (state.tab === "inq") return state.inqId ? renderInqDetail() : renderInq();
@@ -938,14 +940,10 @@
   }
 
   /* ── Quill 에디터 ── */
-  function initEditor() {
-    quill = null;
-    if (typeof Quill === "undefined") {
-      var host = $("#bl-editor"); if (host) host.innerHTML = '<textarea id="bl-body" rows="14" style="width:100%;box-sizing:border-box;border:0;outline:none;font:inherit;padding:14px;resize:vertical" placeholder="본문 내용을 입력하세요..."></textarea>';
-      return;
-    }
+  function createPostEditor(host) {
+    if (typeof Quill === "undefined") return null;
     registerImageLayout();
-    quill = new Quill("#bl-editor", {
+    var editor = new Quill(host, {
       theme: "snow",
       placeholder: "본문 내용을 입력하세요...",
       modules: {
@@ -960,12 +958,13 @@
             ["link", "image", "video"],
             ["clean"],
           ],
-          handlers: { image: editorImageHandler },
+          handlers: { image: function () { editorImageHandler(this.quill); } },
         },
       },
     });
     // 붙여넣기한 이미지(파일)를 base64 대신 R2로 업로드
-    quill.root.addEventListener("paste", function (e) {
+    editor.pendingImageUploads = 0;
+    editor.root.addEventListener("paste", function (e) {
       var items = (e.clipboardData && e.clipboardData.items) || [];
       var imgs = [];
       for (var i = 0; i < items.length; i++) {
@@ -973,16 +972,19 @@
       }
       if (!imgs.length) return; // 일반 텍스트/HTML 붙여넣기는 그대로 둠(저장 시 안전망이 처리)
       e.preventDefault();
-      insertImagesToEditor(imgs, "center");
-    });
+      e.stopImmediatePropagation();
+      insertImagesToEditor(editor, imgs, "center");
+    }, true);
     // 드래그&드롭한 이미지도 R2로 업로드
-    quill.root.addEventListener("drop", function (e) {
+    editor.root.addEventListener("drop", function (e) {
       var files = (e.dataTransfer && e.dataTransfer.files) || [];
       var imgs = [].filter.call(files, function (f) { return /^image\//.test(f.type); });
       if (!imgs.length) return;
       e.preventDefault();
-      insertImagesToEditor(imgs, "center");
-    });
+      e.stopImmediatePropagation();
+      insertImagesToEditor(editor, imgs, "center");
+    }, true);
+    return editor;
   }
   // 레이아웃(class)을 보존하는 커스텀 이미지 blot 등록(1회)
   function registerImageLayout() {
@@ -999,6 +1001,10 @@
       static value(node) {
         var m = (node.getAttribute("class") || "").match(/ql-img-([a-z]+)/);
         return { src: node.getAttribute("src"), layout: m ? m[1] : "" };
+      }
+      format(name, value) {
+        super.format(name, value);
+        if (name === "width") this.domNode.style.width = /^\d+%$/.test(value) ? value : "";
       }
     }
     LayoutImage.blotName = "image";
@@ -1034,23 +1040,13 @@
       if (opt) { var layout = opt.getAttribute("data-layout"); close(); cb(layout); }
     });
   }
-  function editorImageHandler() {
-    if (!quill) return;
+  function editorImageHandler(editor) {
     openImageLayoutPicker(function (layout) {
       var input = document.createElement("input");
       input.type = "file"; input.accept = "image/*";
       if (layout === "half") input.multiple = true;
       input.onchange = function () {
-        var files = [].slice.call(input.files || []); if (!files.length) return;
-        var range = quill.getSelection(true);
-        var idx = range ? range.index : quill.getLength();
-        (function next(i) {
-          if (i >= files.length) { quill.setSelection(idx, 0); return; }
-          uploadImage(files[i]).then(function (url) {
-            quill.insertEmbed(idx, "image", { src: url, layout: layout }, "user");
-            idx++; next(i + 1);
-          }).catch(function (e) { alert((e && e.message) || "이미지 업로드에 실패했습니다."); });
-        })(0);
+        insertImagesToEditor(editor, [].slice.call(input.files || []), layout);
       };
       input.click();
     });
@@ -1090,7 +1086,8 @@
           '</aside>' +
         '</div>' +
       '</div>');
-    initEditor();
+    quill = createPostEditor($("#bl-editor"));
+    if (!quill) $("#bl-editor").innerHTML = '<textarea id="bl-body" rows="14" style="width:100%;box-sizing:border-box;border:0;outline:none;font:inherit;padding:14px;resize:vertical" placeholder="본문 내용을 입력하세요..."></textarea>';
     // 언어 옵션(기본: 현재 사이트 언어)
     var lsel = $("#bl-lang");
     if (lsel) {

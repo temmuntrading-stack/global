@@ -1,5 +1,5 @@
 /* News is stored in D1. All reads and writes here use the verified admin cookie. */
-window.openNewsAdmin = function (root, languages, uploadImage) {
+window.openNewsAdmin = function (root, languages, uploadImage, createPostEditor) {
   const categories = {notice:'공지사항', office:'사무소 소식', event:'행사·활동', press:'언론보도'};
   const labels = Object.fromEntries(languages.map(lang => [lang.code,lang.label]));
   const pageSize = 20;
@@ -65,6 +65,7 @@ window.openNewsAdmin = function (root, languages, uploadImage) {
   }
   async function list(notice = '') {
     const generation = ++view;
+    root.classList.remove('ax-editor-page');
     root.innerHTML = `<div class="ax-page-h"><h1>최근 소식</h1><button type="button" class="ax-btn pri">새 소식 작성</button></div>
       <p class="news-status" role="status"></p><div class="ax-card news-admin-list"></div><div class="news-actions"></div>`;
     root.querySelector('button').onclick = () => edit();
@@ -112,18 +113,23 @@ window.openNewsAdmin = function (root, languages, uploadImage) {
     }
   }
 
-  function edit(post = {}) {
-    ++view;
+  async function edit(post = {}) {
+    const generation = ++view;
+    let content;
+    try { content = await import('./news-rich.mjs'); }
+    catch { feedback('편집기를 불러오지 못했습니다. 다시 시도해 주세요.'); return; }
+    if (generation !== view || !root.isConnected) return;
+    root.classList.add('ax-editor-page');
     root.innerHTML = `<div class="ax-page-h"><h1></h1><button type="button" class="ax-btn">목록으로</button></div>
-      <form class="ax-card ax-form news-editor">
-        <fieldset><div class="ax-field"><label for="news-title">제목</label><input id="news-title" name="title" maxlength="200" required></div>
+      <form class="news-editor">
+        <fieldset><section class="ax-card ax-form"><div class="ax-field"><input class="ax-title-input" aria-label="제목" placeholder="제목을 입력하세요" id="news-title" name="title" maxlength="200" required></div>
         <div class="news-form-pair">
-          <div class="ax-field"><label for="news-category">분류</label><select id="news-category" name="category"></select></div>
-          <div class="ax-field"><label for="news-lang">게시 언어</label><select id="news-lang" name="lang"></select></div>
+          <div class="ax-field"><label for="news-category">카테고리</label><select id="news-category" name="category"></select></div>
+          <div class="ax-field"><label for="news-lang">언어 <span class="ax-muted-c">(이 언어 화면에 노출)</span></label><select id="news-lang" name="lang"></select></div>
         </div>
-        <div class="ax-field"><label for="news-cover">대표 사진</label><input id="news-cover" type="file" accept="image/*"><div class="news-cover-preview"></div></div>
-        <div class="ax-field"><label>본문</label><div class="news-blocks"></div></div>
-        <div class="news-actions news-add"></div>
+        <div class="ax-field"><label for="news-cover">대표 이미지 <span class="ax-muted-c">(자동 WebP · R2 저장)</span></label><input id="news-cover" type="file" accept="image/*"><div class="news-cover-preview"></div></div></section>
+        <section class="ax-card ax-editor-card"><div id="news-body"></div></section>
+        <div class="news-image-settings ax-card ax-form" hidden></div>
         <label class="news-pin"><input type="checkbox" name="pinned"> 상단 고정</label>
         <p class="news-status" role="status"></p>
         <div class="news-actions"><button class="ax-btn" name="status" value="draft">임시 저장</button>
@@ -138,7 +144,15 @@ window.openNewsAdmin = function (root, languages, uploadImage) {
     fillSelect(fields.category,Object.entries(categories),post.category || 'notice');
     fillSelect(fields.lang,languages.map(lang => [lang.code,lang.label]),post.lang || 'ko');
     fields.pinned.checked = !!post.pinned;
-    const blocks = form.querySelector('.news-blocks');
+    const editor = createPostEditor(form.querySelector('#news-body'));
+    if (!editor) {
+      fieldset.disabled = true;
+      feedback('본문 편집기를 불러오지 못했습니다. 페이지를 새로고침해 주세요.');
+      return;
+    }
+    editor.root.setAttribute('aria-label','소식 본문');
+    editor.setContents(content.newsEditorOps(post.body),'silent');
+    editor.history.clear();
     const preview = form.querySelector('.news-cover-preview');
     let cover = post.cover || '';
     let coverScale = post.cover_scale ?? 100;
@@ -153,43 +167,30 @@ window.openNewsAdmin = function (root, languages, uploadImage) {
       }),button('대표 사진 제거',() => { cover = ''; coverScale = 100; showCover(); }));
       preview.append(frame,controls);
     }
-    function addBlock(block) {
-      const row = element('div','news-block');
-      row.dataset.type = block.type;
-      if (block.type === 'text') {
-        const label = element('label','','본문 문단');
-        const area = element('textarea');
-        area.rows = 4;
-        area.value = block.text || '';
-        label.append(area);
-        row.append(label);
-      } else {
-        const img = element('img');
-        img.src = block.src;
-        img.alt = '본문 사진 미리보기';
-        row.dataset.src = block.src;
-        const photoPreview = element('div','news-body-preview');
-        photoPreview.append(img);
-        function setWidth(value) {
-          row.dataset.width = value;
-          img.style.width = value + '%';
-        }
-        if (block.width != null) setWidth(block.width);
-        const label = element('label','','사진 설명');
-        const alt = element('input');
-        alt.type = 'text';
-        alt.maxLength = 250;
-        alt.value = block.alt || '';
-        label.append(alt);
-        row.append(photoPreview,sizeControl('본문 사진 너비',block.width ?? 100,25,100,setWidth),label);
+    const settings = form.querySelector('.news-image-settings');
+    function editPhoto(img) {
+      settings.replaceChildren();
+      settings.hidden = !img;
+      if (!img) return;
+      function format(name, value) {
+        if (editor.root.contains(img)) editor.formatText(editor.getIndex(Quill.find(img)),1,name,value,'user');
       }
-      const controls = element('div','news-actions');
-      controls.append(button('위로',() => { if (row.previousElementSibling) blocks.insertBefore(row,row.previousElementSibling); }),
-        button('아래로',() => { if (row.nextElementSibling) blocks.insertBefore(row.nextElementSibling,row); }),
-        button('제거',() => row.remove()));
-      row.append(controls);
-      blocks.append(row);
+      const label = element('label','ax-field','사진 설명');
+      const alt = element('input');
+      alt.maxLength = 250;
+      alt.value = img.alt;
+      alt.oninput = () => format('alt',alt.value);
+      label.append(alt);
+      const measured = Math.round(img.getBoundingClientRect().width * 100 / (editor.root.clientWidth || 1));
+      const width = parseInt(img.getAttribute('width'),10) || Math.max(25,Math.min(100,measured));
+      settings.append(sizeControl('본문 사진 너비',width,25,100,value => format('width',value + '%')),label);
     }
+    editor.root.addEventListener('click',event => editPhoto(event.target.closest('img')));
+    editor.on('selection-change',range => {
+      if (!range) return;
+      const leaf = range.length === 1 && editor.getLeaf(range.index)[0];
+      editPhoto(leaf?.domNode?.tagName === 'IMG' ? leaf.domNode : null);
+    });
     async function upload(input, done) {
       const file = input.files[0];
       if (!file) return;
@@ -203,31 +204,25 @@ window.openNewsAdmin = function (root, languages, uploadImage) {
     }
     showCover();
     fields['news-cover'].onchange = event => upload(event.target,url => { cover = url; coverScale = 100; showCover(); });
-    (post.body?.length ? post.body : [{type:'text',text:''}]).forEach(addBlock);
-    const input = element('input');
-    input.type = 'file';
-    input.accept = 'image/*';
-    input.hidden = true;
-    input.onchange = () => upload(input,src => addBlock({type:'image',src,width:75}));
-    form.querySelector('.news-add').append(button('문단 추가',() => addBlock({type:'text',text:''})),
-      button('본문 사진 추가',() => input.click()),input);
     form.onsubmit = async event => {
       event.preventDefault();
       const status = event.submitter?.value || 'draft';
-      const body = Array.from(blocks.children,row => row.dataset.type === 'text'
-        ? {type:'text',text:row.querySelector('textarea').value}
-        : {type:'image',src:row.dataset.src,alt:row.querySelector('input[type=text]').value,
-          width:row.dataset.width ? Number(row.dataset.width) : undefined});
+      if (fieldset.disabled) return;
+      if (editor.pendingImageUploads) { feedback('본문 사진 업로드가 끝난 뒤 저장해 주세요.'); return; }
+      let body;
+      try { body = [{type:'rich',ops:content.cleanNewsOps(editor.getContents().ops)}]; }
+      catch (error) { feedback(error.message); return; }
       const payload = {title:fields.title.value, category:fields.category.value, lang:fields.lang.value,
         pinned:fields.pinned.checked, status, cover, cover_scale:coverScale, body};
       if (post.id) Object.assign(payload,{id:post.id,version:post.version});
       fieldset.disabled = true;
+      editor.disable();
       feedback('저장 중…');
       try {
         await api('',post.id ? 'PUT' : 'POST',payload);
         if (form.isConnected) { offset = 0; list(status === 'published' ? '소식을 공개했습니다.' : '소식을 임시 저장했습니다.'); }
       } catch (error) { if (form.isConnected) feedback(error.message); }
-      finally { fieldset.disabled = false; }
+      finally { fieldset.disabled = false; if (form.isConnected) editor.enable(); }
     };
   }
   list();

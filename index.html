@@ -10,6 +10,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css?v=20261021-8">
+<link rel="stylesheet" href="css/news.css">
+<link rel="stylesheet" href="css/news-photos.css">
 </head>
 <body data-page="home" style="font-family: Pretendard; font-size: 16px">
 
@@ -85,6 +87,19 @@
       <a class="cat-item more" href="practice.html"><span class="cat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span><span class="cat-l" data-i18n="home.cat.more"></span></a>
     </div>
   </div>
+</section>
+
+<section class="section news-home" id="recent-news" aria-labelledby="news-heading" hidden>
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="sec-title" id="news-heading" data-i18n="nav.news">최근 소식</h2>
+      <div class="news-tools">
+        <button class="news-motion" id="news-motion" type="button" aria-controls="news-cards" hidden></button>
+        <a class="btn btn--ghost" id="news-all" href="news.html">전체 소식 보기</a>
+      </div>
+    </div>
+  </div>
+  <div class="news-rail" id="news-cards"><div class="news-run"></div></div>
 </section>
 
 <!-- ════ 성공 사례 ════ -->
@@ -166,6 +181,8 @@
 <script src="js/i18n.js?v=20261021-8"></script>
 <script src="js/site.js?v=20261021-8"></script>
 <script src="js/home-cases.js?v=20261021-2"></script>
+<script src="js/news-photo.js"></script>
+<script src="js/news.js"></script>
 </body>
 </html>
 

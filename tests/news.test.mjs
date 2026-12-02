@@ -4,6 +4,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import {onRequest} from '../functions/api/news.js';
 import {makeSession} from '../functions/api/_auth.js';
+import {newsEditorOps} from '../js/news-rich.mjs';
 
 async function fixture(sqlite = new DatabaseSync(':memory:')) {
   function statement(sql, args = []) {
@@ -28,6 +29,30 @@ async function fixture(sqlite = new DatabaseSync(':memory:')) {
 }
 const sample = {lang:'ko',category:'notice',title:'상담 일정',status:'draft',pinned:false,cover:'',
   body:[{type:'text',text:'안내입니다.'},{type:'image',src:'/img/media/a123.webp',alt:'행사 사진'}]};
+
+test('legacy news can be edited with the shared editor and published with rich formatting',async () => {
+  const api = await fixture();
+  const original = {...sample,body:[sample.body[0],{...sample.body[1],width:65}]};
+  const {id,version} = await api('POST','',original,true);
+  const {post} = await api('GET','?manage=1&id='+id,undefined,true);
+  const ops = newsEditorOps(post.body);
+  assert.equal(ops[1].attributes.width,'65%');
+  assert.equal(ops[1].attributes.alt,'행사 사진');
+  ops.push({insert:'행사 안내',attributes:{bold:true,link:'https://example.com/'}},
+    {insert:'\n',attributes:{list:'ordered',align:'center'}},
+    {insert:{video:'https://www.youtube.com/embed/abc123'}});
+  const body = [{type:'rich',ops}];
+  assert.equal((await api('PUT','',{...original,id,version,body,status:'published'},true)).status,200);
+  assert.deepEqual((await api('GET','?id='+id)).post.body,body);
+});
+
+test('news rich content validates destinations, uploaded images, and publication of empty documents',async () => {
+  const api = await fixture();
+  for (const op of [{insert:'\n',attributes:{header:1}},{insert:{video:'https://example.org/'}},
+    {insert:{image:'https://example.org/photo.webp'}},{insert:'링크',attributes:{link:'about:blank'}}]) {
+    assert.equal((await api('POST','',{...sample,status:'published',body:[{type:'rich',ops:[op]}]},true)).status,400);
+  }
+});
 
 test('news draft, publication, correction, withdrawal and deletion preserve privacy and the latest revision',async () => {
   const api = await fixture();

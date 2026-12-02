@@ -1,0 +1,11 @@
+.news-cover-frame { display:block; position:relative; overflow:hidden; background:#22394b; }
+.news-cover-frame[hidden] { display:none; }
+.news-cover-story { aspect-ratio:.87; }
+.news-cover-list { aspect-ratio:16/9; }
+.news-cover-detail { width:fit-content; max-width:100%; margin:26px auto; border-radius:var(--r-md); }
+.news-cover-frame .news-cover-img { display:block; margin:0; border-radius:0; transform:scale(var(--news-cover-zoom,1)); }
+.news-cover-frame[data-aspect] .news-cover-img {
+  position:absolute; top:50%; left:50%; width:100%; height:auto; max-width:none; max-height:none;
+  transform:translate(-50%,-50%) scale(var(--news-cover-zoom,1));
+}
+.news-cover-frame[data-aspect] .news-cover-img.is-wide { width:auto; height:100%; }

@@ -1,4 +1,5 @@
 .news-home { background:#fff; scroll-margin-top:var(--head-h); }
+.home-hero + .news-home { padding-top:0; }
 .news-tools { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
 .news-motion { display:inline-flex; align-items:center; gap:8px; padding:10px 4px; font:inherit; font-size:14px; font-weight:650; color:var(--ink-2); background:transparent; border:0; cursor:pointer; }
 .news-motion[hidden] { display:none; }

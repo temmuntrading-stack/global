@@ -29,8 +29,8 @@ async function sessionAdmin(env,token) {
   if (!payload) return {ok:false};
   if (payload.sub.startsWith('google-account:')) {
     if (!env.GOOGLE_CLIENT_ID) return {ok:false};
-    const account=await env.DB.prepare('SELECT id,email FROM admin_google_accounts WHERE id=? AND google_sub IS NOT NULL').bind(payload.sub.slice('google-account:'.length)).first();
-    return account ? {ok:true,email:account.email,name:account.email,subject:payload.sub,role:'admin'} : {ok:false};
+    const account=await env.DB.prepare('SELECT id,email,role FROM admin_google_accounts WHERE id=? AND google_sub IS NOT NULL').bind(payload.sub.slice('google-account:'.length)).first();
+    return account ? {ok:true,email:account.email,name:account.email,subject:payload.sub,role:account.role} : {ok:false};
   }
   if (payload.sub.startsWith('account:')) return {ok:false}; // Retired password sessions never gain Google access.
   if (env.ADMIN_KEY && ['shared-admin','admin','글로벌 법률사무소'].includes(payload.sub)) return {ok:true,name:'최고관리자',subject:'shared-admin',role:'superadmin'};
@@ -66,8 +66,8 @@ export async function isAdmin(env,body={},request) {
     if (!admin.ok) return {ok:false};
     if (emailAllowed(env,admin.email)) return {...admin,subject:'google:'+admin.email,role:'superadmin'};
     await ensureAccounts(env.DB);
-    const account=await env.DB.prepare('UPDATE admin_google_accounts SET google_sub=COALESCE(google_sub,?) WHERE email=? AND (google_sub IS NULL OR google_sub=?) RETURNING id,email').bind(admin.googleSub,admin.email,admin.googleSub).first();
-    if (account) return {...admin,subject:'google-account:'+account.id,role:'admin'};
+    const account=await env.DB.prepare('UPDATE admin_google_accounts SET google_sub=COALESCE(google_sub,?) WHERE email=? AND (google_sub IS NULL OR google_sub=?) RETURNING id,email,role').bind(admin.googleSub,admin.email,admin.googleSub).first();
+    if (account) return {...admin,subject:'google-account:'+account.id,role:account.role};
   }
   return {ok:false};
 }

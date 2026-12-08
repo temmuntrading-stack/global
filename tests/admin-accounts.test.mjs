@@ -69,6 +69,34 @@ test('registered Google staff can manage the site but cannot list, add or delete
   assert.equal((await call(login,e,{action:'check'},{cookie:staffCookie})).status,401);
 });
 
+test('role changes migrate existing staff, apply to live sessions and protect owners and self',async()=>{
+  const e=env(), id=crypto.randomUUID();
+  await e.DB.prepare('CREATE TABLE admin_google_accounts (id TEXT PRIMARY KEY,email TEXT UNIQUE,google_sub TEXT,created_at INTEGER,created_by TEXT)').run();
+  await e.DB.prepare('INSERT INTO admin_google_accounts VALUES (?,?,NULL,?,?)').bind(id,'staff@example.com',Date.now(),'owner').run();
+  const owner={cookie:cookie(await call(login,e,{idToken:'owner'}))};
+  staffClaims();
+  const staff={cookie:cookie(await call(login,e,{idToken:'staff'}))};
+  const role=async headers=>(await (await call(login,e,{action:'check'},headers)).json()).role;
+  const change=(headers,role)=>call(accounts,e,{action:'setRole',id,role},headers);
+  assert.equal(await role(staff),'admin');
+  assert.equal((await change(staff,'superadmin')).status,403);
+  assert.equal((await change(owner,'owner')).status,400);
+  assert.equal((await change(owner,'superadmin')).status,200);
+  assert.equal(await role(staff),'superadmin');
+  assert.equal((await (await call(login,e,{idToken:'staff'})).json()).role,'superadmin');
+  const list=await (await call(accounts,e,{action:'list'},staff)).json();
+  assert.equal(list.currentId,id);
+  assert.equal(list.accounts[0].role,'superadmin');
+  assert.equal((await call(accounts,e,{action:'create',email:'other@example.com'},staff)).status,201);
+  assert.equal((await change(staff,'admin')).status,403);
+  assert.equal((await call(accounts,e,{action:'delete',id},owner)).status,403);
+  assert.equal((await change(owner,'admin')).status,200);
+  assert.equal(await role(staff),'admin');
+  assert.equal((await call(accounts,e,{action:'list'},staff)).status,403);
+  e.ADMIN_EMAILS+=',staff@example.com';
+  assert.equal((await change(owner,'admin')).status,403);
+});
+
 test('superadmin deletion revokes every staff session, rejects Google login and preserves other accounts',async()=>{
   const e=env(),saved=await (await create(e)).json(),other=await (await create(e,'other@example.com')).json();
   const ownerCookie=cookie(await call(login,e,{idToken:'owner-token'}));

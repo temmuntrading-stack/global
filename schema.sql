@@ -57,6 +57,7 @@ CREATE TABLE IF NOT EXISTS admin_google_accounts (
   id TEXT PRIMARY KEY,
   email TEXT NOT NULL UNIQUE COLLATE NOCASE,
   google_sub TEXT,
+  role TEXT NOT NULL DEFAULT 'admin' CHECK(role IN ('admin','superadmin')),
   created_at INTEGER NOT NULL,
   created_by TEXT NOT NULL
 );

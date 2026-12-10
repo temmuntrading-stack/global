@@ -465,7 +465,8 @@
     localStorage.removeItem(KEY_ADMIN_TOKEN);
     localStorage.removeItem(KEY_ADMIN_SESSION);
     if (name) localStorage.setItem(KEY_ADMIN_NAME, name); else localStorage.removeItem(KEY_ADMIN_NAME);
-    state.tab = window.location.hash === '#news' ? 'news' :
+    state.tab = window.location.hash === '#translations' && adminRole === 'superadmin' ? 'translations' :
+      window.location.hash === '#news' ? 'news' :
       (window.location.hash === '#accounts' && adminRole === 'superadmin' ? 'accounts' : 'dash'); renderApp();
   }
   // Server-verified sessions only. Never store email passwords or enter demo on API errors.
@@ -520,6 +521,7 @@
     { id: "board", label: "자유게시판", icon: "chat" },
     { id: "news", label: "최근 소식", icon: "bell" },
     { id: "blog", label: "성공 사례", icon: "doc" },
+    { id: "translations", label: "자동 번역", icon: "gear" },
     { id: "accounts", label: "관리자 계정", icon: "gear" }
   ];
 
@@ -538,7 +540,7 @@
         '<aside class="ax-side">' +
           '<div class="ax-brand"><span class="ax-logo">' + LOGO + '</span>' +
             '<span class="ax-brand-txt"><b>글로벌 법률 사무소</b><small>GLOBAL LAW FIRM</small></span></div>' +
-          '<nav class="ax-nav">' + NAV.filter(function(n) { return n.id !== 'accounts' || adminRole === 'superadmin'; }).map(navBtn).join("") + '</nav>' +
+          '<nav class="ax-nav">' + NAV.filter(function(n) { return !['accounts','translations'].includes(n.id) || adminRole === 'superadmin'; }).map(navBtn).join("") + '</nav>' +
           '<div class="ax-side-foot">' +
             '<a class="ax-nav-i" href="index.html" target="_blank" rel="noopener">' + icon("help") + '<span>지원 센터</span></a>' +
             '<button class="ax-nav-i ax-logout" data-act="logout">' + icon("logout") + '<span>로그아웃</span></button>' +
@@ -588,6 +590,10 @@
   }
 
   function renderTab() {
+    if (state.tab === 'translations' && adminRole === 'superadmin') {
+      setMain('<div id="translation-panel"></div>');
+      return window.openTranslations($('#translation-panel'));
+    }
     if (state.tab === "news") {
       setMain('<div id="adm-news"></div>');
       return window.openNewsAdmin($("#adm-news"), langOptions(), uploadImage, createPostEditor);
@@ -1091,7 +1097,7 @@
               '<div class="ax-field"><input id="bl-title" class="ax-title-input" maxlength="160" placeholder="제목을 입력하세요"></div>' +
               '<div class="ax-grid2">' +
                 '<div class="ax-field"><label>카테고리</label><select id="bl-cat"></select></div>' +
-                '<div class="ax-field"><label>언어 <span class="ax-muted-c">(이 언어 화면에 노출)</span></label><select id="bl-lang"></select></div>' +
+                '<div class="ax-field"><label>원문 언어 <span class="ax-muted-c">(한국어 발행 시 자동 번역)</span></label><select id="bl-lang"></select></div>' +
               '</div>' +
               '<div class="ax-field"><label>대표 이미지 <span class="ax-muted-c">(자동 webp · R2 저장)</span></label>' +
                 '<div class="ax-img-up">' +
@@ -1106,7 +1112,7 @@
             '<section class="ax-card ax-editor-card"><div id="bl-editor"></div></section>' +
           '</main>' +
           '<aside>' +
-            '<section class="ax-card ax-publish"><h3>발행 안내</h3><p class="ax-note">선택한 <b>언어</b> 화면(홈 성공 사례 슬라이더·성공 사례 페이지)에만 노출됩니다. 각 언어로 보이게 하려면 그 언어를 선택해 글을 따로 올리세요. 임시 저장은 공개되지 않습니다. 대표 이미지는 R2에 저장됩니다.</p></section>' +
+            '<section class="ax-card ax-publish"><h3>발행 안내</h3><p class="ax-note">새 한국어 글을 발행하면 공개 텍스트가 Google로 전송되고 10개 언어로 번역되는 순서대로 공개됩니다. 개인정보를 지운 후 발행해 주세요. 임시 저장, 네이버 이전 글, 이미지 속 글자는 번역하지 않습니다.</p></section>' +
           '</aside>' +
         '</div>' +
       '</div>');

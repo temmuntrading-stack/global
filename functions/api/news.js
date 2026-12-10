@@ -1,6 +1,8 @@
 import { isAdmin } from './_auth.js';
 import { smallJson } from './_admin-http.js';
 import { cleanNewsOps } from '../../js/news-rich.mjs';
+import {ensureTranslations,transform} from './_translations.js';
+import {schedule} from './_google-translation.js';
 
 const languages = new Set(['ko','en','vi','ru','zh','uz','th','km','si','ne','mn']);
 const categories = new Set(['notice','office','event','press']);
@@ -83,6 +85,14 @@ async function readNews(db, params, manage) {
   const fields = summary + (manage ? ',status,version,updated_at' : '');
   if (id !== null) {
     const post = await db.prepare('SELECT '+fields+',body FROM news_posts WHERE id=?'+visibility).bind(id, ...args).first();
+    if (!post && !manage && lang!=='ko') {
+      const source=await db.prepare("SELECT "+summary+",body FROM news_posts WHERE id=? AND lang='ko' AND status='published'").bind(id).first();
+      const row=source && await db.prepare("SELECT parts FROM translations WHERE kind='news' AND source=? AND lang=? AND state='done'").bind(id,lang).first();
+      if (row) {
+        const {title,body}=transform('news',source,JSON.parse(row.parts));
+        return json({post:{...source,title,body,lang,automatic:true}});
+      }
+    }
     if (!post) fail('소식을 찾을 수 없습니다.', 404);
     return json({post:{...post, body:JSON.parse(post.body)}});
   }
@@ -90,10 +100,19 @@ async function readNews(db, params, manage) {
   const offset = Number(params.get('offset') ?? 0);
   if (!Number.isSafeInteger(limit) || limit < 1 || limit > 50 || !Number.isSafeInteger(offset) || offset < 0) fail('올바르지 않은 페이지입니다.');
   const order = manage ? 'updated_at DESC,id DESC' : 'pinned DESC,published_at DESC,id DESC';
+  if (!manage && lang!=='ko') {
+    const {results}=await db.prepare(`SELECT ${summary} FROM news_posts WHERE lang=? AND status='published'
+      UNION ALL SELECT n.id,t.lang,n.category,t.title,n.cover,n.cover_scale,n.pinned,n.published_at
+      FROM translations t JOIN news_posts n ON n.id=t.source
+      WHERE t.kind='news' AND t.lang=? AND t.state='done' AND n.lang='ko' AND n.status='published'
+      ORDER BY ${order} LIMIT ? OFFSET ?`).bind(lang,lang,limit+1,offset).all();
+    return json({posts:results.slice(0,limit),hasMore:results.length>limit});
+  }
   const {results} = await db.prepare('SELECT '+fields+' FROM news_posts WHERE 1=1'+visibility+' ORDER BY '+order+' LIMIT ? OFFSET ?').bind(...args, limit+1, offset).all();
   return json({posts:results.slice(0,limit), hasMore:results.length > limit});
 }
-export async function onRequest({request, env}) {
+export async function onRequest(context) {
+  const {request,env}=context;
   const {method} = request;
   const params = new URL(request.url).searchParams;
   const manage = params.get('manage') === '1';
@@ -102,7 +121,11 @@ export async function onRequest({request, env}) {
   try {
     if ((manage || method !== 'GET') && !(await isAdmin(env, {}, request)).ok) fail('관리자 로그인이 필요합니다.',403);
     await ensureNews(env.DB);
-    if (method === 'GET') return await readNews(env.DB, params, manage);
+    await ensureTranslations(env.DB,'news');
+    if (method === 'GET') {
+      schedule(context,'news');
+      return await readNews(env.DB, params, manage);
+    }
     const data = await smallJson(request,256 * 1024);
     if (!data || typeof data !== 'object') fail('입력값을 확인해 주세요.');
     const now = Date.now();
@@ -111,6 +134,7 @@ export async function onRequest({request, env}) {
       const id = crypto.randomUUID();
       await env.DB.prepare('INSERT INTO news_posts (id,lang,category,title,cover,cover_scale,body,status,pinned,published_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
         .bind(id,...values,data.status === 'published' ? now : null,now).run();
+      if (data.status==='published' && data.lang==='ko') schedule(context,'news',id);
       return json({id,version:1},201);
     }
     if (typeof data.id !== 'string' || !Number.isSafeInteger(data.version) || data.version < 1) fail('수정할 글을 다시 열어 주세요.');
@@ -124,6 +148,7 @@ export async function onRequest({request, env}) {
         WHERE id=? AND version=? RETURNING id,version`).bind(...values,data.status,now,now,data.id,data.version).first();
     }
     if (!changed) fail('다른 관리자가 변경한 글입니다. 목록에서 최신 글을 확인해 주세요.',409);
+    if (method==='PUT' && data.status==='published' && data.lang==='ko') schedule(context,'news',data.id);
     return json(changed);
   } catch (error) {
     return json({error:error.status ? error.message : '소식을 처리하지 못했습니다. 다시 시도해 주세요.'}, error.status || 500);

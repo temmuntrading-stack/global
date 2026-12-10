@@ -144,6 +144,7 @@
     if (p.translatedFrom === "ko") {
       p.cat = tr("blog.cat");
       var labels = translationLabels[curLang()] || translationLabels.en;
+      if (p.automatic) labels = [window.translationNote(curLang()).split(' · ')[0],labels[1]];
       original = '<span>' + esc(labels[0]) + ' · <a style="text-decoration:underline" href="?id=' + encodeURIComponent(p.id) + '&amp;lang=ko">' + esc(labels[1]) + '</a></span>';
     }
     blog.innerHTML =

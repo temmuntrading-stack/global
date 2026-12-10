@@ -32,7 +32,6 @@
     si:['පෙර','ඊළඟ'], ne:['अघिल्लो','अर्को'], mn:['Өмнөх','Дараах']
   };
   const pageSize = 12;
-  let previousLang;
   let activeRequest;
   const reel = home ? createReel() : null;
 
@@ -178,6 +177,7 @@
   async function detail(post, strings, lang) {
     const article = node('article','news-article');
     article.append(link('news-back', '← ' + strings[1], url(lang)),metadata(post,strings,lang),node('h1','',post.title));
+    if (post.automatic) article.append(link('news-back',window.translationNote(lang),url('ko',{id:post.id})));
     if (post.cover) article.append(createNewsCover(post.cover,post.cover_scale,'detail'));
     for (const block of post.body) {
       if (block.type === 'rich') {
@@ -203,8 +203,6 @@
     const lang = Object.hasOwn(copy,selected) ? selected : 'ko';
     const strings = copy[lang];
     const brand = window.I18N[lang]['brand.name'];
-    if (page && previousLang && previousLang !== lang) history.replaceState(null,'',url(lang));
-    previousLang = lang;
     if (activeRequest) activeRequest.abort();
     const request = new AbortController();
     activeRequest = request;

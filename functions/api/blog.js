@@ -11,14 +11,16 @@
    ════════════════════════════════════════════════════════════ */
 import { isAdmin } from "./_auth.js";
 import { translatedCase, translatedList } from "./_case-languages.js";
+import { ensureTranslations, autoCase, autoCases } from "./_translations.js";
+import { schedule } from "./_google-translation.js";
 
 function json(d, s) { return new Response(JSON.stringify(d), { status: s || 200, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } }); }
 function clamp(s, n) { return String(s == null ? "" : s).slice(0, n); }
 
 /* 테이블 자동 생성/마이그레이션 (최초 요청 시 1회) */
-let _schemaReady = false;
+const _schemaReady = new WeakSet();
 async function ensureSchema(db) {
-  if (_schemaReady) return;
+  if (_schemaReady.has(db)) return;
   await db.batch([
     db.prepare("CREATE TABLE IF NOT EXISTS blog (id TEXT PRIMARY KEY, title TEXT NOT NULL, cat TEXT, body TEXT NOT NULL, ts INTEGER NOT NULL, image TEXT, status TEXT, lang TEXT)"),
     db.prepare("CREATE INDEX IF NOT EXISTS idx_blog_ts ON blog(ts)"),
@@ -36,7 +38,7 @@ async function ensureSchema(db) {
     const c = await db.prepare("SELECT COUNT(*) AS n FROM blog_cats").first();
     if (!c || !c.n) await db.prepare("INSERT OR IGNORE INTO blog_cats (name,ts) VALUES (?,?)").bind("성공사례", Date.now()).run();
   } catch (e) {}
-  _schemaReady = true;
+  _schemaReady.add(db);
 }
 
 async function listCats(db) {
@@ -51,8 +53,10 @@ export async function onRequest(context) {
   const url = new URL(request.url);
   try {
     await ensureSchema(db);
+    await ensureTranslations(db,'blog');
 
     if (request.method === "GET") {
+      if (!url.searchParams.has('cats')) schedule(context,'blog');
       if (url.searchParams.get("cats")) {
         return json({ cats: await listCats(db) });
       }
@@ -63,7 +67,7 @@ export async function onRequest(context) {
         const requestedLanguage=url.searchParams.get('lang');
         if (requestedLanguage && post.status && post.status !== 'published') return json({error:'not found'},404);
         if (requestedLanguage && (post.lang || 'ko') !== requestedLanguage) {
-          const translated = await translatedCase(post,requestedLanguage,true);
+          const translated = await translatedCase(post,requestedLanguage,true) || await autoCase(db,post,requestedLanguage);
           return translated ? json({post:translated}) : json({error:'not found'},404);
         }
         return json({ post });
@@ -87,6 +91,8 @@ export async function onRequest(context) {
       }));
       if (!all && lang && lang !== 'ko') {
         posts.push(...await translatedList(db,lang));
+        const existing=new Set(posts.map(p=>p.id));
+        posts.push(...(await autoCases(db,lang,limit+existing.size)).filter(p=>!existing.has(p.id)));
         posts.sort((a,b) => b.ts - a.ts);
       }
       return json({posts:posts.slice(0,limit)});
@@ -113,11 +119,13 @@ export async function onRequest(context) {
       if (b.id) {
         await db.prepare("UPDATE blog SET title=?, cat=?, body=?, image=?, status=?, lang=? WHERE id=?")
           .bind(clamp(b.title, 160), clamp(b.cat, 40), clamp(b.body, BODY_MAX), clamp(b.image, 1800000), status, lang, b.id).run();
+        if (status==='published' && lang==='ko') schedule(context,'blog',b.id);
         return json({ id: b.id, updated: true });
       }
       const id = "b" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
       await db.prepare("INSERT INTO blog (id,title,cat,body,ts,image,status,lang) VALUES (?,?,?,?,?,?,?,?)")
         .bind(id, clamp(b.title, 160), clamp(b.cat, 40), clamp(b.body, BODY_MAX), Date.now(), clamp(b.image, 1800000), status, lang).run();
+      if (status==='published' && lang==='ko') schedule(context,'blog',id);
       return json({ id });
     }
 

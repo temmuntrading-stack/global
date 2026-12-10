@@ -11,9 +11,17 @@
 
   var mode = "api"; // 'api' | 'local'
   var view = { mode: "list", id: null };
+  var revision = 0;
+  var translationLabels = {
+    en:["Translated case summary","Korean original"],vi:["Tóm tắt vụ việc","Bản gốc tiếng Hàn"],
+    ru:["Краткое изложение дела","Оригинал на корейском"],zh:["案情摘要","韩文原文"],
+    uz:["Ishning qisqacha mazmuni","Koreyscha asl matn"],th:["สรุปคดี","ต้นฉบับภาษาเกาหลี"],
+    km:["សេចក្តីសង្ខេបរឿងក្តី","អត្ថបទដើមជាភាសាកូរ៉េ"],si:["සිද්ධියේ සාරාංශය","කොරියානු මුල් ලිපිය"],
+    ne:["मुद्दाको सारांश","कोरियाली मूल लेख"],mn:["Хэргийн хураангуй","Солонгос эхийг үзэх"]
+  };
 
   function $(s, el) { return (el || document).querySelector(s); }
-  function esc(s) { return (s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function esc(s) { return (s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
   function nl2br(s) { return esc(s).replace(/\n/g, "<br>"); }
   function uid() { return "b" + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36); }
   function fmt(ts) { var d = new Date(ts); function p(n) { return (n < 10 ? "0" : "") + n; }
@@ -53,7 +61,10 @@
   function curLang() { return window.getLang ? window.getLang() : "ko"; }
   async function listPosts() {
     if (mode === "api") {
-      try { return (await apiGet("?lang=" + encodeURIComponent(curLang()))).posts; } catch (e) { mode = "local"; }
+      try { return (await apiGet("?lang=" + encodeURIComponent(curLang()))).posts; } catch (e) {
+        if (curLang() !== "ko") return [];
+        mode = "local";
+      }
     }
     return lEnsure().slice().sort(function (a, b) { return b.ts - a.ts; })
       .map(function (p) { return { id: p.id, title: p.title, cat: p.cat, excerpt: p.excerpt, image: p.image || "", ts: p.ts }; });
@@ -88,9 +99,17 @@
   }
 
   async function renderList() {
+    var current = ++revision;
+    document.title = tr("nav.blog") + " — " + tr("brand.name");
     blog.innerHTML = '<div class="bd-empty">' + esc(tr("board.loading")) + "</div>";
-    var res = await Promise.all([listPosts(), listCats()]);
+    var res = await Promise.all([listPosts(), curLang() === "ko" ? listCats() : []]);
+    if (current !== revision) return;
     var posts = res[0] || [], cats = res[1] || [];
+    posts.forEach(function(post) { if (post.translatedFrom) post.cat = tr("blog.cat"); });
+    if (curLang() !== "ko") {
+      cats = Array.from(new Set(posts.map(function(post) { return post.cat; }).filter(Boolean)));
+      if (cats.length === 1 && posts.every(function(post) { return post.cat === cats[0]; })) cats = [];
+    }
     if (!view.cat) view.cat = "all";
     // 탭(전체 + 카테고리). 카테고리가 하나도 없으면 탭 생략.
     var tabs = "";
@@ -102,7 +121,7 @@
     var shown = view.cat === "all" ? posts : posts.filter(function (p) { return (p.cat || "") === view.cat; });
     var rows = shown.map(function (p) {
       var thumb = p.image ? '<span class="bd-thumb" style="position:relative;overflow:hidden"><img src="' + esc(p.image) + '" alt="" loading="lazy" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></span>' : "";
-      return '<button class="bd-row bd-row--case" data-open="' + p.id + '">'
+      return '<button class="bd-row bd-row--case" data-open="' + esc(p.id) + '">'
         + thumb
         + '<div class="bd-row-text"><div class="bd-row-main">'
         + (p.cat ? '<span class="bd-answered">' + esc(p.cat) + "</span>" : "")
@@ -115,9 +134,18 @@
   }
 
   async function renderDetail() {
+    var current = ++revision;
     blog.innerHTML = '<div class="bd-empty">' + esc(tr("board.loading")) + "</div>";
     var p = await getPost(view.id);
-    if (!p) { view.mode = "list"; return render(); }
+    if (current !== revision) return;
+    if (!p) { navigate(null,true); return; }
+    document.title = p.title + " — " + tr("brand.name");
+    var original = "";
+    if (p.translatedFrom === "ko") {
+      p.cat = tr("blog.cat");
+      var labels = translationLabels[curLang()] || translationLabels.en;
+      original = '<span>' + esc(labels[0]) + ' · <a style="text-decoration:underline" href="?id=' + encodeURIComponent(p.id) + '&amp;lang=ko">' + esc(labels[1]) + '</a></span>';
+    }
     blog.innerHTML =
       '<button class="bd-back" data-act="back">' + esc(tr("board.back")) + "</button>"
       + '<article class="bd-post' + ((p.body || '').indexOf('class="case-detail"') >= 0 ? ' bd-post--designed' : '') + '">'
@@ -125,8 +153,18 @@
       + '<h2 class="bd-post-title">' + esc(p.title) + "</h2>"
       + '<div class="bd-post-meta">'
       + (p.cat ? "<span>" + esc(p.cat) + "</span>" : "")
-      + "<span>" + fmt(p.ts) + "</span></div>"
+      + "<span>" + fmt(p.ts) + "</span>" + original + "</div>"
       + '<div class="bd-post-body">' + (/<[a-z][\s\S]*>/i.test(p.body || "") ? (p.body || "") : nl2br(p.body)) + "</div></article>";
+  }
+
+  function navigate(id,replace) {
+    var url = new URL(location.href);
+    if (id) url.searchParams.set("id",id);
+    else url.searchParams.delete("id");
+    history[replace ? "replaceState" : "pushState"](null,"",url);
+    view.id = id;
+    view.mode = id ? "detail" : "list";
+    render();
   }
 
   /* ── 이벤트 ── */
@@ -134,9 +172,9 @@
     var tab = e.target.closest("[data-cat]");
     if (tab) { view.cat = tab.getAttribute("data-cat"); renderList(); return; }
     var open = e.target.closest("[data-open]");
-    if (open) { view.mode = "detail"; view.id = open.getAttribute("data-open"); render(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+    if (open) { navigate(open.getAttribute("data-open")); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
     var act = e.target.closest("[data-act]"); if (!act) return;
-    if (act.getAttribute("data-act") === "back") { view.mode = "list"; render(); }
+    if (act.getAttribute("data-act") === "back") navigate(null);
   });
 
   // URL ?id=… 로 진입하면 해당 글 상세를 바로 연다(홈 성공사례 카드 딥링크).
@@ -145,6 +183,11 @@
     if (qid) { view.mode = "detail"; view.id = qid; }
   } catch (e) {}
 
-  document.addEventListener("langchange", render);
+  window.addEventListener("popstate",function() {
+    view.id = new URLSearchParams(location.search).get("id");
+    view.mode = view.id ? "detail" : "list";
+    window.applyLang(new URLSearchParams(location.search).get("lang") || "ko");
+  });
+  document.addEventListener("langchange",function() { mode = "api"; view.cat = "all"; render(); });
   render();
 })();

@@ -10,6 +10,7 @@
    DELETE {kind:"cat", name}          → 카테고리 삭제(관리자) { ok }
    ════════════════════════════════════════════════════════════ */
 import { isAdmin } from "./_auth.js";
+import { translatedCase, translatedList } from "./_case-languages.js";
 
 function json(d, s) { return new Response(JSON.stringify(d), { status: s || 200, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } }); }
 function clamp(s, n) { return String(s == null ? "" : s).slice(0, n); }
@@ -60,7 +61,11 @@ export async function onRequest(context) {
         const post = await db.prepare("SELECT id,title,cat,body,ts,image,status,lang FROM blog WHERE id=?").bind(id).first();
         if (!post) return json({ error: "not found" }, 404);
         const requestedLanguage=url.searchParams.get('lang');
-        if(requestedLanguage && ((post.lang || 'ko')!==requestedLanguage || (post.status && post.status!=='published')))return json({error:'not found'},404);
+        if (requestedLanguage && post.status && post.status !== 'published') return json({error:'not found'},404);
+        if (requestedLanguage && (post.lang || 'ko') !== requestedLanguage) {
+          const translated = await translatedCase(post,requestedLanguage,true);
+          return translated ? json({post:translated}) : json({error:'not found'},404);
+        }
         return json({ post });
       }
       // ?all=1 → 임시저장 포함(관리자), 기본 → 발행글만(공개)
@@ -70,18 +75,21 @@ export async function onRequest(context) {
       let sql = "SELECT id,title,cat,COALESCE(NULLIF(excerpt,''),substr(body,1,2000)) AS body,ts,image,status,lang FROM blog";
       const where = [], binds = [];
       if (!all) where.push("(status='published' OR status IS NULL)");
-      if (!all && lang) { where.push("(lang=? OR lang IS NULL OR lang='')"); binds.push(lang); }
+      if (!all && lang) { where.push("COALESCE(NULLIF(lang,''),'ko')=?"); binds.push(lang); }
       if (where.length) sql += " WHERE " + where.join(" AND ");
       const requestedLimit=parseInt(url.searchParams.get('limit'),10);
       const limit=Number.isFinite(requestedLimit)?Math.min(2000,Math.max(1,requestedLimit)):2000;
       sql += " ORDER BY ts DESC LIMIT "+limit;
       const { results } = await db.prepare(sql).bind(...binds).all();
-      return json({
-        posts: (results || []).map((p) => ({
+      const posts = (results || []).map((p) => ({
           id: p.id, title: p.title, cat: p.cat || "", ts: p.ts, image: p.image || "", status: p.status || "published", lang: p.lang || "ko",
           excerpt: clamp(String(p.body || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " "), 110),
-        })),
-      });
+      }));
+      if (!all && lang && lang !== 'ko') {
+        posts.push(...await translatedList(db,lang));
+        posts.sort((a,b) => b.ts - a.ts);
+      }
+      return json({posts:posts.slice(0,limit)});
     }
 
     if (request.method === "POST") {

@@ -1,0 +1,5 @@
+:root{--ax-blue:#df1726;--ax-blue-dk:#ad1120;--ax-blue-soft:#fff0f1;--ax-ink:#171717;--ax-bg:#f7f6f5;--ax-radius:6px;--brand:#df1726;--brand-deep:#ad1120}
+.ax-login{background:linear-gradient(#100d1080,#100d10a8),url(books.webp) center/cover}
+.ax-login .ax-login-card{border-radius:36px 0 0;background:white;padding:44px 32px}
+.ax-login .ax-login-logo,.ax-login .ax-login-btn{border-radius:50px}
+.ax-side{border-top:3px solid var(--ax-blue)}

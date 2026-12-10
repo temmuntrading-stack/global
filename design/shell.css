@@ -1,0 +1,42 @@
+:root{--red:#e31828;--edge:max(6vw,calc((100vw - 1600px)/2));--sweep:cubic-bezier(.22,.7,.24,1);--brand:var(--red);--brand-deep:#b41520;--brand-soft:#fff3f4;scroll-behavior:smooth}
+[hidden]{display:none!important}
+body .quickfab,body .mtabbar,.head-search,.nav-item:first-child{display:none!important}
+#site-head{color:white;background:transparent;backdrop-filter:none;border:0;box-shadow:none;transition:background .35s,color .35s;z-index:130}
+#site-head:is(.scrolled,:hover,:focus-within),.menu-open #site-head{background:white;color:#181818;box-shadow:0 1px 0 #0001}
+#site-head .head-inner{width:100%;max-width:none;padding:0 2%;justify-content:center}
+#site-head .head-top .head-inner{height:clamp(62px,4.6vw,88px);position:relative}
+#site-head .head-actions{position:absolute;right:1.6%;gap:12px}
+#site-head .brand,.site-foot .brand{display:flex;align-items:center;gap:8px;color:inherit}
+.brand .brand-mark{color:inherit;width:30px;height:30px}.brand .brand-mark svg{width:100%;height:100%}
+.brand .brand-ko{color:inherit;font-size:clamp(18px,1.25vw,24px);font-weight:820;letter-spacing:-.05em;display:inline}
+#site-head .head-nav{border:0;background:transparent}
+#site-head .head-nav .head-inner{height:clamp(46px,3vw,58px)}
+#site-head .nav{gap:clamp(20px,3.8vw,78px);justify-content:center;overflow:visible}
+#site-head .navlink{color:inherit;font-size:clamp(15px,1vw,19px);white-space:nowrap;padding:0 2px;font-weight:650}
+#site-head .navlink:hover{color:var(--red)}#site-head .navlink:after{background:var(--red);height:2px}
+#site-head .nav-sub{color:#111;left:50%;margin-left:-170px}
+#site-head .lang-btn{background:none;border:0;color:inherit;padding:5px;display:flex}
+#site-head .lang-btn .chev{color:inherit}#site-head .lang-btn .code{display:inline;font:600 13px Arial}
+#site-head .lang-btn img{display:none}.lang-menu{color:#151515}
+#site-head .burger{display:block;background:none;border:0;width:36px;height:40px;color:inherit;position:relative}
+#site-head .burger span{background:currentColor;left:7px;right:7px;height:2px}
+#site-head .burger span:first-child{top:12px}#site-head .burger span:last-child{bottom:12px}
+.menu-open #burger span:first-child{transform:translateY(7px) rotate(45deg)}.menu-open #burger span:last-child{transform:translateY(-7px) rotate(-45deg)}.menu-open #burger span:nth-child(2){opacity:0}
+.book{display:inline-flex;align-items:center;gap:6px;border-radius:99px;background:var(--red);color:white;padding:8px 14px;font-size:13px;font-weight:700;line-height:1.2}
+.book:hover{color:white;background:#b60719}
+body .drawer{display:flex;visibility:hidden;padding:clamp(120px,9vw,165px) 12% 44px;overflow:auto;transition:opacity .35s,visibility .35s,transform .45s var(--sweep)}
+body.menu-open{overflow:hidden}body.menu-open .drawer{visibility:visible;opacity:1;transform:none;pointer-events:auto}
+.drawer .head-search{display:flex!important;flex:none;width:100%;margin:20px 0}.drawer .login-btn{display:inline-flex;align-self:start;padding:10px 20px;font-size:15px}
+#site-foot{background:#090909;color:white;border:0;padding:54px 0 35px}
+#site-foot .wrap{max-width:1600px;width:83.33%;padding:0}#site-foot :is(p,li,a,h4,.foot-bar){color:#bbb}#site-foot .brand,#site-foot a:hover{color:white}
+#site-foot .foot-bar{border-color:#333}#site-foot .foot-col ul{gap:5px}
+@media(min-width:1050px){.drawer nav{display:grid;grid-template-columns:1fr 1fr;column-gap:7vw;align-items:start}.drawer nav>a,.drawer .m-acc-btn{font-size:26px!important}}
+@media(max-width:1050px){#site-head .nav{gap:15px}#site-head .navlink{font-size:14px}#site-foot .wrap{width:90%}}
+@media(max-width:800px){#site-head .head-nav{display:none}#site-head .head-top .head-inner{height:65px;justify-content:flex-start;padding:0 4%}#site-head .brand{max-width:50%;gap:5px}#site-head .brand-ko{font-size:16px;white-space:normal;line-height:1.15}#site-head .brand-mark{width:24px;height:24px}#site-head .head-actions{gap:2px}#site-head .book{font-size:11px;padding:7px 9px}#site-head .lang-btn{display:flex!important}#site-head .lang-menu{right:-65px}.head-actions .lang-btn .chev{display:none}}
+@media(max-width:355px){#site-head .book{display:none}}
+/* Long translated navigation labels can wrap without clipping the last link. */
+#site-head .nav{max-width:100%}
+#site-head .nav-item{min-width:0}
+#site-head .navlink{white-space:normal;text-align:center;line-height:1.22;overflow-wrap:anywhere}
+@media(min-width:801px){html:not([lang=ko]) #site-head .nav{gap:clamp(10px,1.8vw,40px)}html:not([lang=ko]) #site-head .navlink{font-size:clamp(13px,1vw,17px)}}
+@media(max-width:800px){#site-head .brand-ko{overflow-wrap:anywhere}#site-head .brand{min-width:0}}

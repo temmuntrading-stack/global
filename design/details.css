@@ -1,0 +1,63 @@
+/* Practice articles share the live translated headings, captions and lists. */
+html:has(#scope:target){scroll-behavior:auto}
+.practice-detail #scope{scroll-margin-top:100px}
+.practice-detail .px-bento{display:flex;flex-direction:column;gap:clamp(52px,6vw,105px)}
+.scope-story{display:grid;grid-template-columns:1fr 1fr;gap:clamp(38px,6vw,104px);align-items:center}
+.scope-story:nth-child(even) figure{order:2;border-radius:0 52px 0 0}
+.scope-story figure{margin:0;position:relative;isolation:isolate;overflow:hidden;background:#25232a;color:white;min-height:clamp(360px,28vw,480px);display:grid;align-items:end;border-radius:52px 0 0}
+.scope-story figure img,.scope-story figure:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .9s ease}
+.scope-story figure:after{content:"";z-index:-1;background:linear-gradient(180deg,transparent 15%,#090c1322 33%,#090c13cf 80%,#090c13eb)}
+.scope-story:hover img,.expert-gallery .area:hover img{transform:scale(1.045)}
+.scope-story figcaption{padding:clamp(26px,2.6vw,50px);padding-top:130px;text-align:left}
+.scope-story .nt-t{font-size:clamp(23px,1.8vw,34px);line-height:1.35;font-weight:740;letter-spacing:-.04em;color:white}
+.scope-story .nt-d{font-size:clamp(15px,1vw,18px);line-height:1.7;margin-top:11px;color:#f4f4f4;max-width:46ch}
+.scope-copy{min-width:0;text-align:left}
+.scope-copy:before{content:attr(data-index);display:flex;align-items:center;width:80px;color:var(--red);background:linear-gradient(var(--red),var(--red)) right center/45px 2px no-repeat;font:700 18px Arial;letter-spacing:.04em;margin-bottom:16px}
+.scope-copy h3{font-size:clamp(30px,2.5vw,48px);font-weight:760;line-height:1.24;letter-spacing:-.05em;margin:0}
+.scope-copy .ac-sub{font-size:clamp(18px,1.3vw,24px);font-weight:680;margin-top:22px;letter-spacing:-.035em;color:#232323}
+.scope-copy .desc{font-size:clamp(16px,1.1vw,20px);line-height:1.8;letter-spacing:-.02em;margin:10px 0 0;color:#555}
+.scope-copy .px-cap{border-top:1px solid #ddd;padding-top:22px;margin:26px 0 12px;font:650 15px/1.5 var(--sans);letter-spacing:0;color:#202020}
+body .section .scope-copy .px-tags .t{border:1px solid #dedede;background:white;color:#444;font-weight:500;font-size:14px;padding:7px 14px;transform:none}
+.practice-detail .check-layout,.practice-detail .wrap:has(>.px-faq){display:grid;grid-template-columns:2fr 3fr;align-items:start;gap:7%}
+.check-layout .sec-head{display:block;margin:0}
+.check-layout .sec-head img{width:100%;display:block;aspect-ratio:1.75;object-fit:cover;margin-top:30px;border-radius:0 40px 0 0}
+.check-layout .px-pains{grid-template-columns:1fr;gap:0;border-top:2px solid #222}
+body .check-layout .px-pain{padding:18px 0;align-items:center;transform:none;box-shadow:none}
+.practice-detail .px-faq{width:100%;margin:0;border-top:2px solid #222;gap:0}
+.practice-detail .px-q summary{padding:22px 0;font-size:17px}
+.practice-detail .px-q .ans{padding:0 8px 24px 37px;line-height:1.85}
+.practice-detail .section:has(.expert-gallery){background:#f7f6f4}
+.practice-detail .expert-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2vw,38px)}
+body .expert-gallery .area{display:block;border:0;background:none;box-shadow:none;padding:0;transform:none;text-align:left;overflow:visible}
+.expert-gallery .area .ic,.expert-gallery .area:before,.expert-gallery .area:after{display:none}
+.expert-photo{overflow:hidden;margin-bottom:22px}
+.expert-gallery .area:first-child .expert-photo{border-radius:36px 0 0}
+.expert-gallery .area:last-child .expert-photo{border-radius:0 36px 0 0}
+.expert-photo img{display:block;width:100%;aspect-ratio:1.55;object-fit:cover;transition:transform .85s ease}
+.expert-gallery .area .idx{font:700 15px Arial;color:var(--red)}
+.expert-gallery .area h3{padding-top:10px!important;font-size:clamp(21px,1.65vw,30px);letter-spacing:-.04em}
+.expert-gallery .area p{font-size:16px;line-height:1.72;color:#555}
+.detail-contact{text-align:center;color:white;background:linear-gradient(#1119,#111b),url(meeting.webp) center 60%/cover;padding:clamp(70px,8vw,145px) 6%}
+.detail-contact h2{font-size:clamp(30px,3vw,55px);line-height:1.35;letter-spacing:-.04em;margin:0;color:white;white-space:pre-line}
+.detail-contact .px-cta{justify-content:center}
+.detail-contact .btn--ghost{background:#1114;border:1px solid white;color:white}
+@media(max-width:900px){
+ .practice-detail .check-layout,.practice-detail .wrap:has(>.px-faq){grid-template-columns:1fr;gap:22px}
+ .check-layout .sec-head img{max-height:310px}
+ .scope-story{gap:28px}
+}
+@media(max-width:750px){
+ .practice-detail #scope{scroll-margin-top:64px}
+ .scope-story,.practice-detail .expert-gallery{grid-template-columns:1fr;gap:24px}
+ .scope-story:nth-child(even) figure{order:0}
+ .scope-story figure,.scope-story:nth-child(even) figure{min-height:290px;border-radius:28px 0 0}
+ .scope-story figcaption{padding:120px 23px 24px}
+ .scope-story .nt-t{font-size:21px}
+ .scope-story .nt-d{font-size:14px}
+ .scope-copy:before{margin-bottom:9px;font-size:15px}
+ .scope-copy .ac-sub{margin-top:14px}
+ .scope-copy .px-cap{padding-top:16px;margin-top:18px}
+ .practice-detail .expert-gallery{gap:40px}
+ .expert-gallery .area .expert-photo{border-radius:24px 0 0;margin-bottom:16px}
+ .practice-detail .wrap:has(>.px-faq) .sec-head{margin-bottom:0}
+}

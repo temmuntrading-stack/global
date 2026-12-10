@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 import { onRequest as blog } from '../functions/api/blog.js';
 import { onRequest as news } from '../functions/api/news.js';
+import { onRequest as translations } from '../functions/api/translations.js';
 import { onRequest as upload } from '../functions/api/upload.js';
 import { onRequest as blogImport } from '../functions/api/blog-import.js';
 import { onRequest as login } from '../functions/api/admin-login.js';
@@ -27,8 +28,10 @@ const server=http.createServer(async(req,res)=>{try{
  if(url.pathname.startsWith('/api/')){
   const bytes=[];for await(const chunk of req)bytes.push(chunk);
   const request=new Request(url,{method:req.method,headers:req.headers,...(!['GET','HEAD'].includes(req.method)?{body:Buffer.concat(bytes)}:{})});
-  const handler={'/api/news':news,'/api/upload':upload,'/api/blog':blog,'/api/blog-import':blogImport,'/api/admin-login':login,'/api/admin-accounts':accounts,'/api/settings':settings,'/api/contact':contact,'/api/board':board}[url.pathname];
-  response=handler?await handler({request,env}):new Response(JSON.stringify({settings:{}}),{headers:{'content-type':'application/json'}});
+  const handler={'/api/translations':translations,'/api/news':news,'/api/upload':upload,'/api/blog':blog,'/api/blog-import':blogImport,'/api/admin-login':login,'/api/admin-accounts':accounts,'/api/settings':settings,'/api/contact':contact,'/api/board':board}[url.pathname];
+  // Local drafts and test fixtures must stay on this machine by default.
+  const waitUntil=process.env.TRANSLATE_PUBLIC_PREVIEW==='1' ? promise=>void promise : undefined;
+  response=handler?await handler({request,env,waitUntil}):new Response(JSON.stringify({settings:{}}),{headers:{'content-type':'application/json'}});
  }else if(url.pathname.startsWith('/img/')){
   const file=path.resolve(dir,'.'+url.pathname.slice(4));if(!file.startsWith(dir+path.sep))throw Error('invalid path');
   response=fs.existsSync(file)?new Response(fs.readFileSync(file),{headers:{'content-type':fs.readFileSync(file+'.meta','utf8')}}):new Response('not found',{status:404});

@@ -12,7 +12,8 @@
   if (!track) return;
   var section = track.closest("section");
 
-  function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  var requestNumber = 0;
+  function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
   function tr(k, dflt) {
     var code = window.getLang ? window.getLang() : "ko";
     var dict = (window.I18N && window.I18N[code]) || {};
@@ -24,7 +25,7 @@
   function showSection() { if (section) section.style.display = ""; }
   function hideSection() { if (section) section.style.display = "none"; }
 
-  function build(posts) {
+  function build(posts, lang) {
     var grad = ["g1", "g2", "g3", "g4"];
     var catDflt = tr("blog.cat", "성공 사례");
     track.innerHTML = posts.slice(0, 8).map(function (p, i) {
@@ -32,10 +33,10 @@
       var hasImg = !!p.image;
       var cls = "mag-card" + (hasImg ? " mag-card--img" : " " + grad[i % 4]);
       var style = hasImg ? ' style="background-image:url(' + esc(p.image) + ')"' : "";
-      return '<a class="' + cls + '"' + style + ' href="blog.html?id=' + encodeURIComponent(p.id) + '">'
+      return '<a class="' + cls + '"' + style + ' href="blog.html?id=' + encodeURIComponent(p.id) + '&amp;lang=' + encodeURIComponent(lang) + '">'
         + '<span class="mag-scrim" aria-hidden="true"></span>'
         + '<div class="mag-body">'
-        + '<span class="mag-cat">' + esc(p.cat || catDflt) + "</span>"
+        + '<span class="mag-cat">' + esc(p.translatedFrom ? catDflt : p.cat || catDflt) + "</span>"
         + '<h3 class="mag-title">' + esc(p.title) + "</h3>"
         + (p.excerpt ? '<p class="mag-desc">' + esc(p.excerpt) + "</p>" : "")
         + "</div>"
@@ -45,15 +46,17 @@
   }
 
   function load() {
+    var current = ++requestNumber;
     var lang = window.getLang ? window.getLang() : "ko";
     fetch("/api/blog?lang=" + encodeURIComponent(lang) + "&limit=8", { headers: { accept: "application/json" } })
       .then(function (r) { if (!r.ok) throw new Error("api"); return r.json(); })
       .then(function (d) {
+        if (current !== requestNumber) return;
         var posts = (d && d.posts) || [];
-        if (posts.length) build(posts);
+        if (posts.length) build(posts,lang);
         else hideSection(); // 해당 언어에 성공 사례가 없으면 섹션 숨김
       })
-      .catch(function () { hideSection(); }); // API 미연결/실패 → 섹션 숨김
+      .catch(function () { if (current === requestNumber) hideSection(); });
   }
 
   load();

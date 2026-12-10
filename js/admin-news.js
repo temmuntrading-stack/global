@@ -125,12 +125,13 @@ window.openNewsAdmin = function (root, languages, uploadImage, createPostEditor)
         <fieldset><section class="ax-card ax-form"><div class="ax-field"><input class="ax-title-input" aria-label="제목" placeholder="제목을 입력하세요" id="news-title" name="title" maxlength="200" required></div>
         <div class="news-form-pair">
           <div class="ax-field"><label for="news-category">카테고리</label><select id="news-category" name="category"></select></div>
-          <div class="ax-field"><label for="news-lang">언어 <span class="ax-muted-c">(이 언어 화면에 노출)</span></label><select id="news-lang" name="lang"></select></div>
+          <div class="ax-field"><label for="news-lang">원문 언어 <span class="ax-muted-c">(한국어 공개 시 자동 번역)</span></label><select id="news-lang" name="lang"></select></div>
         </div>
         <div class="ax-field"><label for="news-cover">대표 이미지 <span class="ax-muted-c">(자동 WebP · R2 저장)</span></label><input id="news-cover" type="file" accept="image/*"><div class="news-cover-preview"></div></div></section>
         <section class="ax-card ax-editor-card"><div id="news-body"></div></section>
         <div class="news-image-settings ax-card ax-form" hidden></div>
         <label class="news-pin"><input type="checkbox" name="pinned"> 상단 고정</label>
+        <p class="ax-note">한국어 소식을 공개하면 공개 텍스트가 Google로 전송되고 10개 언어로 번역되는 순서대로 공개됩니다. 개인정보를 지운 후 발행해 주세요. 임시 저장 글과 이미지 속 글자는 번역하지 않습니다.</p>
         <p class="news-status" role="status"></p>
         <div class="news-actions"><button class="ax-btn" name="status" value="draft">임시 저장</button>
           <button class="ax-btn pri" name="status" value="published">공개 저장</button></div></fieldset>

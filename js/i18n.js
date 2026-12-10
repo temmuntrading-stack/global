@@ -3829,6 +3829,15 @@ window.applyLang = function(code){
   document.dispatchEvent(new CustomEvent("langchange",{detail:{code:code}}));
 };
 
+window.translationNote = function(code){
+  return ({
+    en:'Automatic translation · Korean original',mn:'Автомат орчуулга · Солонгос эх',
+    vi:'Bản dịch tự động · Bản gốc tiếng Hàn',ru:'Машинный перевод · Оригинал на корейском',
+    zh:'自动翻译 · 韩文原文',uz:'Avtomatik tarjima · Koreyscha asl matn',
+    th:'แปลอัตโนมัติ · ต้นฉบับภาษาเกาหลี',km:'បកប្រែស្វ័យប្រវត្តិ · អត្ថបទដើមជាភាសាកូរ៉េ',
+    si:'ස්වයංක්‍රීය පරිවර්තනය · කොරියානු මුල් ලිපිය',ne:'स्वचालित अनुवाद · कोरियाली मूल लेख'
+  })[code] || '자동 번역 · 한국어 원문';
+};
 window.getLang = function(){
   try{
     var q = new URLSearchParams(location.search).get("lang");

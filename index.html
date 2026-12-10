@@ -10,183 +10,49 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css?v=32ca534e9467">
-<link rel="stylesheet" href="css/news.css?v=20261208-banner">
-<link rel="stylesheet" href="css/news-photos.css">
-</head>
-<body data-page="home" style="font-family: Pretendard; font-size: 16px">
-
+<link rel="preload" as="image" href="design/lawhero.webp">
+<link rel="stylesheet" href="/design/home.css">
+</head><body data-page="home">
 <header id="site-head"></header>
-
-<!-- ════ HOME HERO ════ -->
-<section class="home-hero" data-screen-label="홈 히어로">
-  <div class="wrap">
-    <div class="hh-grid">
-      <!-- auto-scrolling hero banner -->
-      <div class="hbx reveal" data-hbx data-screen-label="히어로 배너">
-        <div class="hbx-track">
-          <a class="hbx-card t1" href="contact.html">
-            <div class="hbx-body"><span class="hbx-sub" data-i18n="hb1.sub"></span><h3 class="hbx-title" data-i18n="hb1.t"></h3><span class="hbx-cta" data-i18n="hb.cta"></span></div>
-            <div class="hbx-photo"><image-slot id="hb-1" class="hbx-img" shape="rect" placeholder="이미지 드래그"></image-slot></div>
-          </a>
-          <a class="hbx-card t2" href="practice.html">
-            <div class="hbx-body"><span class="hbx-sub" data-i18n="hb2.sub"></span><h3 class="hbx-title" data-i18n="hb2.t"></h3><span class="hbx-cta" data-i18n="hb.cta"></span></div>
-            <div class="hbx-photo"><image-slot id="hb-2" class="hbx-img" shape="rect" placeholder="이미지 드래그"></image-slot></div>
-          </a>
-          <a class="hbx-card t3" href="industrial-accident.html">
-            <div class="hbx-body"><span class="hbx-sub" data-i18n="hb3.sub"></span><h3 class="hbx-title" data-i18n="hb3.t"></h3><span class="hbx-cta" data-i18n="hb.cta"></span></div>
-            <div class="hbx-photo"><image-slot id="hb-3" class="hbx-img" shape="rect" placeholder="이미지 드래그"></image-slot></div>
-          </a>
-          <a class="hbx-card t4" href="civil.html">
-            <div class="hbx-body"><span class="hbx-sub" data-i18n="hb4.sub"></span><h3 class="hbx-title" data-i18n="hb4.t"></h3><span class="hbx-cta" data-i18n="hb.cta"></span></div>
-            <div class="hbx-photo"><image-slot id="hb-4" class="hbx-img" shape="rect" placeholder="이미지 드래그"></image-slot></div>
-          </a>
-          <a class="hbx-card t5" href="about.html">
-            <div class="hbx-body"><span class="hbx-sub" data-i18n="hb5.sub"></span><h3 class="hbx-title" data-i18n="hb5.t"></h3><span class="hbx-cta" data-i18n="hb.cta"></span></div>
-            <div class="hbx-photo"><image-slot id="hb-5" class="hbx-img" shape="rect" placeholder="이미지 드래그"></image-slot></div>
-          </a>
-        </div>
-        <div class="hbx-bar">
-          <span class="hbx-progress"><span class="hbx-fill"></span></span>
-          <div class="hbx-panel">
-            <span class="hbx-count num"><span class="cur">1</span> <i>/</i> <span class="tot">5</span></span>
-            <div class="hbx-controls">
-              <button class="hbx-btn hbx-prev" type="button" aria-label="이전"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
-              <button class="hbx-btn hbx-next" type="button" aria-label="다음"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
-              <button class="hbx-btn hbx-pause" type="button" aria-label="일시정지">
-                <svg class="i-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
-                <svg class="i-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5l12 7-12 7z"/></svg>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-    </div>
-
+<main>
+<section class="cinema" aria-label="Global Law Office">
+<div class="frames" aria-hidden="true"><img class="current" src="design/lawhero.webp" fetchpriority="high" alt=""><img src="design/justice.webp" alt=""><img src="design/city.webp" alt=""><img src="design/labor.webp" alt=""><img src="design/meeting.webp" alt=""></div>
+<div class="message"><div class="story"><h1>어떤 언어로도 편하게 상담하세요</h1><p></p><a class="hero-link"></a></div>
+<div class="player"><button class="step prev" aria-label="Previous slide">‹</button><button class="dial" aria-label="Pause"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="28"/><circle class="elapsed" cx="30" cy="30" r="28" pathLength="100"/></svg><span></span></button><button class="step next" aria-label="Next slide">›</button></div></div>
+<a class="down" href="#vision">SCROLL DOWN</a></section>
+<section class="frame vision" id="vision"><div class="rise"><small>VISION</small><h2 data-copy="vision"></h2></div>
+<div class="pillars">
+<a href="about.html" class="rise"><img src="design/listen.webp" alt=""><div><h3>Understanding</h3><p data-copy="listen"></p></div></a>
+<a href="practice.html" class="rise"><img src="design/court.webp" alt=""><div><h3>Expertise</h3><p data-copy="expert"></p></div></a>
+<a href="blog.html" class="rise"><img src="design/paper.webp" alt=""><div><h3>Commitment</h3><p data-copy="care"></p></div></a>
+</div></section>
+<section id="practice"><div class="frame rise"><small>PRACTICE AREAS</small><h2 data-copy="practice"></h2><a class="more" style="margin:0 0 32px" href="practice.html"><span data-i18n="nav.practice"></span> →</a></div><div class="panels rise"></div></section>
+<section class="values" id="values"><div class="value-stage"><div class="red"></div><div class="frame value-grid"><div class="value-heading rise"><small>VALUE</small><h2><span data-i18n="brand.name"></span><br><b data-copy="values"></b></h2><a class="more black" href="about.html">MORE VIEW <i>→</i></a></div><div class="value-cards"></div></div></div></section>
+<section class="rail" id="recent-news" hidden></section><section class="rail" id="cases" hidden></section>
+<section class="consult" id="location"><div class="frame rise"><small>CONTACT</small><h2 data-copy="contact"></h2>
+<div class="circles"><a href="tel:+82222772442" data-i18n="ci.phone.k"></a><a href="#directions" data-i18n="foot.office"></a><a href="contact.html"><span data-i18n="home.qa1.t"></span> →</a></div></div></section>
+<section id="directions" aria-labelledby="office-title">
+ <div class="frame office-layout">
+  <div class="office-panel">
+   <small>LOCATION</small><h2 id="office-title" data-i18n="foot.office"></h2>
+   <p id="office-address" data-i18n="loc.address"></p>
+   <button id="copy-office" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg>
+    <span aria-live="polite"></span>
+   </button>
+   <dl class="office-facts">
+    <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg><span data-i18n="loc.visit"></span></dt><dd data-i18n="loc.visitText"></dd></div>
+    <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M10 17V7h3a3 3 0 0 1 0 6h-3"/></svg><span data-i18n="loc.parking"></span></dt><dd data-i18n="loc.parkingText"></dd></div>
+    <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i18n="ci.hours.k"></span></dt><dd data-i18n="ci.hours.v"></dd></div>
+   </dl>
+   <div class="office-actions">
+    <a href="https://map.naver.com/p/search/서울시%20중구%20을지로%20254" target="_blank" rel="noopener"><span data-i18n="loc.map"></span><span aria-hidden="true">↗</span></a>
+    <a href="tel:+82222772442"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h3l2 5-3 2a16 16 0 0 0 6 6l2-3 5 2v3a3 3 0 0 1-3 3C10 20 4 14 3 6a3 3 0 0 1 3-3Z"/></svg><span data-i18n="ci.phone.v"></span></a>
+   </div>
   </div>
+  <iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen data-office-map data-i18n-title="loc.address" title="Map" src="https://maps.google.com/maps?q=서울시%20중구%20을지로%20254&amp;output=embed&amp;z=17"></iframe>
+ </div>
 </section>
-
-<section class="section news-home" id="recent-news" aria-labelledby="news-heading" hidden>
-  <div class="wrap">
-    <div class="sec-head">
-      <h2 class="sec-title" id="news-heading" data-i18n="nav.news">최근 소식</h2>
-      <div class="news-tools">
-        <button class="news-motion" id="news-motion" type="button" aria-controls="news-cards" hidden></button>
-        <a class="btn btn--ghost" id="news-all" href="news.html">전체 소식 보기</a>
-      </div>
-    </div>
-  </div>
-  <div class="news-rail" id="news-cards"><div class="news-run"></div></div>
-</section>
-
-<!-- ════ CATEGORY GRID ════ -->
-<section class="section" data-screen-label="분야 그리드">
-  <div class="wrap">
-    <div class="sec-head">
-      <div class="l"><span class="eyebrow" data-i18n="home.areas.eyebrow"></span><h2 class="sec-title" data-i18n="home.cat.title"></h2></div>
-      <p class="muted" style="font-size:15px;" data-i18n="home.cat.sub"></p>
-    </div>
-    <div class="cat-grid reveal">
-      <a class="cat-item" href="civil.html"><span class="cat-ic" aria-hidden="true">⚖️</span><span class="cat-l" data-i18n="ncat.1"></span></a>
-      <a class="cat-item" href="criminal.html"><span class="cat-ic" aria-hidden="true">🚨</span><span class="cat-l" data-i18n="ncat.2"></span></a>
-      <a class="cat-item" href="divorce.html"><span class="cat-ic" aria-hidden="true">👨‍👩‍👧</span><span class="cat-l" data-i18n="ncat.3"></span></a>
-      <a class="cat-item" href="administrative.html"><span class="cat-ic" aria-hidden="true">🏛️</span><span class="cat-l" data-i18n="ncat.4"></span></a>
-      <a class="cat-item" href="traffic-accident.html"><span class="cat-ic" aria-hidden="true">🚗</span><span class="cat-l" data-i18n="ncat.5"></span></a>
-      <a class="cat-item" href="industrial-accident.html"><span class="cat-ic" aria-hidden="true">👷</span><span class="cat-l" data-i18n="ncat.6"></span></a>
-      <a class="cat-item" href="visa-invitation.html"><span class="cat-ic" aria-hidden="true">🛂</span><span class="cat-l" data-i18n="ncat.7"></span></a>
-      <a class="cat-item" href="immigration-overstay.html"><span class="cat-ic" aria-hidden="true">✈️</span><span class="cat-l" data-i18n="ncat.8"></span></a>
-      <a class="cat-item" href="admin-appeal.html"><span class="cat-ic" aria-hidden="true">⚠️</span><span class="cat-l" data-i18n="ncat.9"></span></a>
-      <a class="cat-item" href="investment-visa.html"><span class="cat-ic" aria-hidden="true">💼</span><span class="cat-l" data-i18n="ncat.10"></span></a>
-      <a class="cat-item more" href="practice.html"><span class="cat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span><span class="cat-l" data-i18n="home.cat.more"></span></a>
-    </div>
-  </div>
-</section>
-
-<!-- ════ 성공 사례 ════ -->
-<section class="section" data-screen-label="성공 사례">
-  <div class="wrap">
-    <div class="sec-head">
-      <div class="l">
-        <span class="eyebrow">SUCCESS STORIES</span>
-        <h2 class="sec-title" style="margin-top:16px;" data-i18n="nav.blog"></h2>
-      </div>
-      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:14px;max-width:38ch;">
-        <a class="btn btn--ghost" href="blog.html" data-i18n="home.cat.more"></a>
-      </div>
-    </div>
-    <div class="hslider-wrap mag-wrap" data-hslider>
-      <button class="hs-nav prev" type="button" aria-label="이전"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
-      <div class="hslider mag-track">
-        <!-- 로딩 스켈레톤: home-cases.js 가 관리자 성공 사례로 교체(없으면 섹션 숨김) -->
-        <article class="mag-card mag-skel" aria-hidden="true"></article>
-        <article class="mag-card mag-skel" aria-hidden="true"></article>
-        <article class="mag-card mag-skel" aria-hidden="true"></article>
-        <article class="mag-card mag-skel" aria-hidden="true"></article>
-      </div>
-      <button class="hs-nav next" type="button" aria-label="다음"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
-    </div>
-    <div class="marquee" style="margin-top:clamp(28px,4vw,44px);">
-      <div class="marquee-track">
-        <span>한국어</span><span>English</span><span>Tiếng Việt</span><span>Русский</span><span>中文</span><span>Oʻzbekcha</span><span>ไทย</span><span>ខ្មែរ</span><span>සිංහල</span><span>नेपाली</span>
-        <span>한국어</span><span>English</span><span>Tiếng Việt</span><span>Русский</span><span>中文</span><span>Oʻzbekcha</span><span>ไทย</span><span>ខ្មែរ</span><span>සිංහල</span><span>नेपाली</span>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ════ 오시는 길 ════ -->
-<section class="office-location" id="location" aria-labelledby="location-title">
-  <div class="location-motion" aria-hidden="true">
-    <span class="location-glow location-glow--one"></span>
-    <span class="location-glow location-glow--two"></span>
-    <svg class="location-flow" viewBox="0 0 1600 800" preserveAspectRatio="xMidYMid slice" fill="none">
-      <g class="location-waves">
-        <path d="M-200 580C180 150 470 850 880 420S1410 120 1800 340"/>
-        <path d="M-200 610C180 180 470 880 880 450S1410 150 1800 370"/>
-        <path d="M-200 640C180 210 470 910 880 480S1410 180 1800 400"/>
-        <path d="M-200 670C180 240 470 940 880 510S1410 210 1800 430"/>
-        <path d="M-200 700C180 270 470 970 880 540S1410 240 1800 460"/>
-      </g>
-      <g class="location-traces">
-        <path d="M-200 580C180 150 470 850 880 420S1410 120 1800 340"/>
-        <path d="M-200 670C180 240 470 940 880 510S1410 210 1800 430"/>
-      </g>
-    </svg>
-    <span class="location-spark location-spark--one"></span>
-    <span class="location-spark location-spark--two"></span>
-    <span class="location-spark location-spark--three"></span>
-  </div>
-  <div class="wrap location-grid">
-    <div class="location-info">
-      <span class="location-eyebrow" data-i18n="loc.eyebrow">CONTACT &amp; LOCATION</span>
-      <h2 id="location-title" data-i18n="loc.title">글로벌 법률사무소<br>오시는 길</h2>
-      <div class="location-rule"></div>
-      <p class="location-address" data-i18n="loc.address">서울시 중구 을지로 254,<br>타임캐슬 오피스텔 301호</p>
-      <dl class="location-details">
-        <div><dt data-i18n="ci.phone.k">전화번호</dt><dd><a href="tel:0222772442">02-2277-2442</a></dd></div>
-        <div><dt data-i18n="loc.buildingLabel">건물 안내</dt><dd data-i18n="loc.building">타임캐슬 오피스텔 · 301호</dd></div>
-      </dl>
-    </div>
-    <div class="location-map">
-      <iframe data-office-map data-i18n-title="loc.address" title="글로벌 법률사무소 — 을지로 254 위치 지도" src="https://maps.google.com/maps?q=서울시%20중구%20을지로%20254&amp;output=embed&amp;z=17" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
-      <div class="location-mapbar"><span data-i18n="brand.name">글로벌 법률사무소</span><a href="https://map.naver.com/p/search/서울시%20중구%20을지로%20254" target="_blank" rel="noopener noreferrer"><span data-i18n="loc.map">네이버 지도 보기</span> ↗</a></div>
-    </div>
-    <div class="location-card"><span class="location-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><div><h3 data-i18n="loc.visit">방문 안내</h3><p data-i18n="loc.visitText">타임캐슬 오피스텔 301호로 방문해 주세요.</p></div></div>
-    <div class="location-card"><span class="location-icon location-parking" aria-hidden="true">P</span><div><h3 data-i18n="loc.parking">주차 안내</h3><p data-i18n="loc.parkingText">건물 내 지하주차장 이용</p></div></div>
-  </div>
-</section>
-<footer id="site-foot"></footer>
-
-<script src="image-slot.js"></script>
-<script src="js/i18n.js?v=20261210-auto"></script>
-<script src="js/site.js?v=8b8a9d9b36c7"></script>
-<script src="js/home-cases.js?v=20261210-lang"></script>
-<script src="js/news-photo.js"></script>
-<script src="js/news.js?v=20261210-auto"></script>
-</body>
-</html>
-
-<style id="__om-edit-overrides">
-#site-head [aria-label="Home"] >.brand-mark { background-position: center bottom !important }
-#site-head [aria-label="Home"] >.brand-mark { background-position: center top !important }
-</style>
+</main><footer id="site-foot"></footer>
+<script src="js/i18n.js?v=20261210-auto"></script><script src="js/site.js?v=8b8a9d9b36c7"></script><script src="design/shell.js"></script><script src="design/home.js"></script>
+</body></html>

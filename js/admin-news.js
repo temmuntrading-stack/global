@@ -160,13 +160,14 @@ window.openNewsAdmin = function (root, languages, uploadImage, createPostEditor)
     function showCover() {
       preview.replaceChildren();
       if (!cover) return;
-      const frame = createNewsCover(cover,coverScale,'story','대표 사진 미리보기');
+      const frame = createNewsCover(cover,coverScale,'list','목록 미리보기');
       const controls = element('div','news-cover-controls');
-      controls.append(sizeControl('대표 사진 배율',coverScale,50,200,value => {
+      const detail = createNewsCover(cover,coverScale,'detail','상세 페이지 미리보기');
+      controls.append(element('span','ax-note','홈과 목록에는 사진 전체가 표시됩니다. 배율은 상세 페이지에만 적용됩니다.'),sizeControl('상세 사진 배율',coverScale,50,200,value => {
         coverScale = value;
-        frame.style.setProperty('--news-cover-zoom',value / 100);
+        detail.style.setProperty('--news-cover-zoom',value / 100);
       }),button('대표 사진 제거',() => { cover = ''; coverScale = 100; showCover(); }));
-      preview.append(frame,controls);
+      preview.append(frame,controls,detail);
     }
     const settings = form.querySelector('.news-image-settings');
     function editPhoto(img) {

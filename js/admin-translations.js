@@ -6,7 +6,7 @@ window.openTranslations=function(root){
     '<section class="ax-card ax-form"><h2>한국어 글 발행 시 10개 언어로 자동 공개</h2>'+
     '<p>누가 어디에서 작성해도 성공사례와 최근 소식의 공개 텍스트를 Google에 보내 번역합니다. 이미지 속 글자는 그대로 유지됩니다. 기존 수동 번역은 이 목록에 표시되지 않습니다.</p>'+
     '<p>비공식 서비스라 요청이 제한될 수 있습니다. 실패한 작업은 대기 시간이 지난 뒤 사이트나 이 화면에 접속하면 다시 시도합니다. 법률 용어와 결과를 확인하고 오역은 숨겨 주세요.</p>'+
-    '<div class="ax-actions"><button class="ax-btn" id="mt-refresh">새로고침</button> <button class="ax-btn" id="mt-test">예문으로 연결 검사</button></div>'+
+    '<div class="ax-actions"><button class="ax-btn" id="mt-refresh">새로고침</button> <button class="ax-btn" id="mt-test">예문으로 연결 검사</button> <button class="ax-btn" id="mt-news">최근 소식 누락·실패 번역 복구</button></div>'+
     '<p role="status" id="mt-result"></p><div id="mt-jobs"></div><div class="ax-actions" id="mt-pages"></div></section>';
   const el=id=>root.querySelector('#mt-'+id);
   const message=text=>{el('result').textContent=text;};
@@ -58,6 +58,15 @@ window.openTranslations=function(root){
     }catch(e){message(e.message);}
   }
   el('refresh').onclick=load;
+  el('news').onclick=async()=>{
+    const b=el('news');
+    b.disabled=true;
+    try{
+      const {queued}=await api({action:'recoverNews'});
+      message(queued?'공개 소식의 번역 '+queued+'건을 대기열에 추가했습니다.'+(queued===100?' 처리가 끝나면 다시 눌러 나머지 번역을 복구하세요.':''):'복구할 소식 번역이 없습니다.');
+      offset=0;await load();
+    }catch(e){message(e.message);}finally{b.disabled=false;}
+  };
   el('test').onclick=async()=>{
     el('test').disabled=true;message('공개 예문으로 10개 언어를 확인하고 있습니다.');
     try{

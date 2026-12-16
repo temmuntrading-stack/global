@@ -24,6 +24,22 @@ export async function onRequest(context){
       }
       return json({results});
     }
+    if(data?.action==='recoverNews'){
+      // Limit each run to missing or failed language pairs. Preserve completed
+      // translations, hidden choices, active leases and partial translations.
+      const {results}=await db.prepare(`INSERT INTO translations (job,kind,source,lang)
+        SELECT lower(hex(randomblob(16))),'news',n.id,l.value
+        FROM news_posts n CROSS JOIN json_each(?) l
+        LEFT JOIN translations t ON t.kind='news' AND t.source=n.id AND t.lang=l.value
+        WHERE n.lang='ko' AND n.status='published' AND n.id NOT LIKE 'naver-%'
+          AND (t.job IS NULL OR t.state='error')
+        ORDER BY n.published_at DESC, n.id, l.key LIMIT 100
+        ON CONFLICT(kind,source,lang) DO UPDATE SET state='waiting',due=0,attempts=0
+          WHERE translations.state='error'
+        RETURNING lang`).bind(JSON.stringify(targets)).all();
+      schedule(context,'news');
+      return json({queued:results.length});
+    }
     if(['hide','retry'].includes(data?.action)){
       const state=data.action==='hide'?'hidden':'waiting';
       const row=await db.prepare('UPDATE translations SET job=lower(hex(randomblob(16))),state=?,attempts=0,due=0,parts=NULL,title=NULL,excerpt=NULL WHERE job=? RETURNING kind,source')

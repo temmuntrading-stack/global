@@ -5,7 +5,7 @@ import {onRequest as blog} from '../functions/api/blog.js';
 import {onRequest as news} from '../functions/api/news.js';
 import {onRequest as manage} from '../functions/api/translations.js';
 import {makeSession} from '../functions/api/_auth.js';
-import {drain} from '../functions/api/_google-translation.js';
+import {drain,translate} from '../functions/api/_google-translation.js';
 
 async function fixture(t){
   const db=new DatabaseSync(':memory:');
@@ -21,7 +21,7 @@ async function fixture(t){
   t.after(()=>{globalThis.fetch=original;db.close();});
   globalThis.fetch=async (url,options)=>{
     assert.equal(url,'https://translate.google.com/translate_a/single');
-    assert.equal(options.redirect,'error');
+    assert.equal(options.redirect,'manual');
     const form=new URLSearchParams(options.body),q=form.get('q');
     requests.push([form.get('tl'),q]);
     return Response.json([[[q.split('\n\n').map((_,i)=>'Translated '+i+' & <test>').join('\n\n')]]]);
@@ -86,4 +86,36 @@ test('rate limits defer publication, edits invalidate in-flight replies, and imp
   });
   assert.equal(db.prepare("SELECT count(*) n FROM translations WHERE state='done'").get().n,0);
   await drain(env.DB,'blog');assert.ok(requests.every(([,q])=>q.startsWith('새 제목')));
+});
+
+test('Workers requests reject redirects without forwarding public text',async()=>{
+  let count=0;
+  await assert.rejects(translate(['공지'],'en',async(_,init)=>{
+    count++;
+    assert.equal(init.redirect,'manual');
+    return Response.redirect('https://example.test/other',302);
+  }),/HTTP 302/);
+  assert.equal(count,1);
+});
+
+test('news recovery queues only missing and failed public translations and is idempotent',async t=>{
+  const {api,flush,db,requests}=await fixture(t);
+  await api(news);await flush();
+  const insert=db.prepare("INSERT INTO news_posts(id,title,category,body,lang,status,updated_at) VALUES(?,'위촉','notice','[]',?,?,1)");
+  insert.run('old','ko','published');
+  db.exec("DELETE FROM translations WHERE source='old'");
+  insert.run('new','ko','published');insert.run('draft','ko','draft');
+  insert.run('foreign','en','published');insert.run('naver-test','ko','published');
+  db.exec("UPDATE translations SET state='error',due=9999999999999 WHERE lang='en'; UPDATE translations SET state='hidden' WHERE lang='zh'");
+  const recover={action:'recoverNews'};
+  assert.equal((await api(manage,'',recover,'POST',false)).status,403);
+  assert.equal((await api(manage,'',recover)).queued,11);
+  await flush();
+  const result=await api(manage,'',recover);await flush();
+  assert.equal(result.queued,0);
+  assert.equal(requests.length,19);
+  assert.equal(db.prepare("SELECT count(*) n FROM translations WHERE state='done'").get().n,19);
+  assert.equal(db.prepare("SELECT state FROM translations WHERE source='new' AND lang='zh'").get().state,'hidden');
+  assert.deepEqual((await api(news,'?lang=en')).posts.map(p=>p.id).sort(),['foreign','new','old']);
+  assert.equal((await api(news,'?lang=mn')).posts.length,2);
 });

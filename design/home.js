@@ -97,7 +97,7 @@ async function rail(kind,version){
   a.innerHTML='<span class="photo"><img loading="lazy" alt=""></span><strong></strong><p></p>';
   const img=a.querySelector('img'),fallback='design/'+['justice','court','paper','meeting'][i%4]+'.webp';
   img.onerror=()=>{img.onerror=null;img.src=fallback};img.src=p.cover||p.image||fallback;
-  if(news && p.cover)img.style.scale=String(Math.max(1,Math.min(4,Number(p.cover_scale||100)/100)));
+  if(news && p.cover)img.classList.add('news-thumbnail');
   a.querySelector('strong').textContent=p.title;a.querySelector('p').textContent=news?new Date(p.published_at).toLocaleDateString(l):p.excerpt;
   a.onfocus=()=>{if(a.matches(':focus-visible'))move(i,false)};track.append(a);
  }

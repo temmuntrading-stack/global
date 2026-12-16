@@ -10,7 +10,9 @@ export async function translate(lines,lang,send=fetch) {
   if (!targets.includes(lang)) throw Error('language');
   const q=lines.join('\n\n');
   const body=new URLSearchParams({client:'gtx',sl:'ko',tl:lang==='zh'?'zh-CN':lang,dt:'t',q});
-  const response=await send(endpoint,{method:'POST',body:body.toString(),redirect:'error',
+  // Workers supports manual/follow only. Treat every 3xx as a failure so
+  // the translated text is never forwarded to a redirect destination.
+  const response=await send(endpoint,{method:'POST',body:body.toString(),redirect:'manual',
     headers:{'content-type':'application/x-www-form-urlencoded; charset=UTF-8'},signal:AbortSignal.timeout(8500)});
   if (!response.ok) throw Error('HTTP '+response.status);
   const data=await response.json();

@@ -1,0 +1,3 @@
+
+:root{--red:#102037!important;--brand:#102037!important;--brand-bright:#233753!important;--brand-deep:#102037!important;--brand-soft:#f3f0e9!important;--bg:#f8f7f3!important;--ink:#17253a!important;--line:#d9d9d2!important;--muted:#4b5866!important}
+#site-head{background:#102037!important;color:#fff!important}#site-head .navlink:hover{color:#e4c68a!important}#site-head .navlink:after{background:#e4c68a!important}#site-head .lang-menu{background:#fff;color:#17253a}.site-foot{background:#102037!important;color:#fff!important}.site-foot a{color:#f8f7f3!important}.site-foot :is(h4,p,span,li){color:#f8f7f3!important}

@@ -1,0 +1,12 @@
+
+.migration-actions{margin-top:18px}
+.migration-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:12px 20px;border:1px solid #e4c68a;color:#fbf7ef;border-radius:4px;font-weight:700}
+.migration-btn:hover{background:#e4c68a;color:#102037}
+.migration-material-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.migration-material-links a{border:1px solid #b3a88f;padding:10px 16px;border-radius:4px;color:#102037;font-weight:650}
+.migration-legal{display:flex;flex-wrap:wrap;gap:12px 24px;padding-block:18px;border-top:1px solid #617084;font-size:.9rem}
+.legacy-languages{margin-top:14px;width:100%;font-size:.92rem}
+.legacy-languages summary{cursor:pointer;font-weight:650;color:#102037}
+.legacy-languages div{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
+
+.migration-preview-notice{background:#e4c68a;color:#102037;text-align:center;padding:8px 16px;font-size:.875rem;font-weight:650}

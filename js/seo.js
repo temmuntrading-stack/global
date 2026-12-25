@@ -81,7 +81,7 @@
   var DEFAULT_PAGE = PAGES["index.html"];
   function cleanPath(){
     var p = location.pathname.split("/").pop() || "index.html";
-    return p === "" ? "index.html" : p;
+    return p === "" || p === "legacy-home.html" ? "index.html" : p;
   }
   function validLang(code){
     return LANGS.some(function(l){ return l.code === code; }) ? code : "ko";
@@ -92,7 +92,11 @@
     try { return validLang(localStorage.getItem("glo-lang") || "ko"); } catch(e){ return "ko"; }
   }
   function langUrl(page, lang){
-    return BASE_URL + "/" + (page === "index.html" ? "" : page) + (lang === "ko" ? "" : "?lang=" + encodeURIComponent(lang));
+    if(page === "index.html"){
+      var paths={ru:"/",ko:"/ko/",en:"/en/",vi:"/vi/",mn:"/mn/"};
+      return BASE_URL+(paths[lang]||("/legacy-home.html?lang="+encodeURIComponent(lang)));
+    }
+    return BASE_URL+"/"+page+(lang==="ko"?"":"?lang="+encodeURIComponent(lang));
   }
   function upsertMeta(attr, key, content){
     if(!content) return;
